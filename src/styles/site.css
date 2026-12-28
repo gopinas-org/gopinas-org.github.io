@@ -361,6 +361,67 @@ main section h4 {
   letter-spacing: 0.02em;
   color: #8f98a3;
 }
+.site-footer-social-heading {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #d5dbe1;
+}
+.site-footer-social-list {
+  gap: 0.35rem 0.75rem;
+}
+.site-footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #c8d0d8;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  padding: 0.4rem 0.2rem;
+  min-height: 2.25rem;
+}
+.site-footer-social-link:hover {
+  color: #f1f3f5;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.site-footer-social-link:focus-visible {
+  color: #f1f3f5;
+  outline: 2px solid rgba(255, 255, 255, 0.45);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.site-footer-social-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+.site-footer-social-icon svg {
+  display: block;
+}
+.site-footer-play-note {
+  font-weight: 400;
+  color: #d5dbe1;
+}
+.site-footer-play-note::before {
+  content: "·";
+  margin-right: 0.35rem;
+}
+.site-footer-social-link:hover .site-footer-play-note,
+.site-footer-social-link:focus-visible .site-footer-play-note {
+  color: #f1f3f5;
+}
+@media (max-width: 575.98px) {
+  .site-footer-social-list {
+    gap: 0.35rem 0.7rem;
+  }
+  .site-footer-social-link {
+    font-size: 0.8125rem;
+  }
+}
 /* Theme --bs-secondary is brand yellow; Bootstrap .text-secondary uses it with !important. */
 main .article-date,
 main .article-date time {
