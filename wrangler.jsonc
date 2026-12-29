@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gopinas-org",
+  // Set to the date this Worker config was added. Review before advancing.
+  "compatibility_date": "2026-12-29",
+  // Assets-only static site: no Worker script (`main`) is required.
+  // Custom domains and routes stay out of this file until DNS cutover.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
