@@ -2,6 +2,8 @@
 
 Public site for **Go Federation of the Philippines, Inc.** (GoPinas), built with [Astro](https://astro.build/) and deployed to [GitHub Pages](https://pages.github.com/) via GitHub Actions.
 
+Cloudflare Workers config (no DNS cutover yet): [`docs/deploy-cloudflare.md`](docs/deploy-cloudflare.md).
+
 ## Prerequisites
 
 - **Node.js** 22.12+ (required by Astro 6; use current **22** or **24** LTS)
