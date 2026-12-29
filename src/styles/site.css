@@ -534,6 +534,9 @@ main .article-date time {
   color: var(--bs-primary);
   font-weight: 600;
   width: fit-content;
+  min-height: 2.75rem;
+  padding: 0.55rem 0;
+  line-height: 1.4;
 }
 .playmeet-more-summary:hover {
   color: var(--bs-link-hover-color);
