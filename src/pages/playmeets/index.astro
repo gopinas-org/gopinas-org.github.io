@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import playmeetsData from '../../data/playmeets.json';
+import {
+  PLAYMEET_PREVIEW_COUNT,
+  formatPlaymeetDate,
+  photoCountLabel,
+  sortPlaymeetsNewestFirst,
+  type Playmeet,
+  type PlaymeetPhoto,
+} from '../../lib/playmeets';
+
+const playmeets = sortPlaymeetsNewestFirst(playmeetsData as Playmeet[]);
+
+function previewPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
+  return photos.slice(0, PLAYMEET_PREVIEW_COUNT);
+}
+
+function extraPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
+  return photos.slice(PLAYMEET_PREVIEW_COUNT);
+}
+---
+
+<BaseLayout
+  title="Playmeets | GoPinas"
+  description="Past BGC Saturday playmeets from Go Federation of the Philippines, with dates, venues, and photos."
+  canonicalPath="/playmeets/"
+>
+  <Hero variant="compact" />
+  <main class="container container-lg py-4 pb-5 flex-grow-1">
+    <h1 class="heading-rule fs-3 fw-bold mb-3">Playmeets</h1>
+    <p class="mb-4">
+      Past Saturday playmeets in <strong>BGC</strong>. Each entry lists the date, venue, and photos from that session.
+    </p>
+    {
+      playmeets.length === 0 ? (
+        <p>No past playmeets listed yet.</p>
+      ) : (
+        playmeets.map((playmeet) => {
+          const headingId = `playmeet-${playmeet.date}`;
+          const preview = previewPhotos(playmeet.photos);
+          const extra = extraPhotos(playmeet.photos);
+          const readableDate = formatPlaymeetDate(playmeet.date);
+          return (
+            <section class="playmeet-entry mb-5" aria-labelledby={headingId}>
+              <h2 id={headingId} class="fs-4 fw-bold mb-1">
+                {readableDate}
+              </h2>
+              <p class="playmeet-meta small mb-3">
+                <span>{playmeet.venue}</span>
+                <span class="playmeet-meta-sep" aria-hidden="true">
+                  {' '}
+                  ·{' '}
+                </span>
+                <span>{photoCountLabel(playmeet.photos.length)}</span>
+              </p>
+              {playmeet.photos.length === 0 ? (
+                <p class="mb-0">No photos from this playmeet yet.</p>
+              ) : (
+                <>
+                  <ul class="playmeet-grid list-unstyled mb-0">
+                    {preview.map((photo) => (
+                      <li>
+                        <a
+                          class="playmeet-photo-link"
+                          href={photo.full_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <img
+                            src={photo.thumb_url}
+                            alt={photo.alt}
+                            width={photo.thumb_width}
+                            height={photo.thumb_height}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  {extra.length > 0 && (
+                    <details class="playmeet-more mt-3">
+                      <summary class="playmeet-more-summary">
+                        <span class="playmeet-more-closed">Show all {playmeet.photos.length} photos</span>
+                        <span class="playmeet-more-open">Show fewer photos</span>
+                      </summary>
+                      <ul class="playmeet-grid list-unstyled mt-3 mb-0">
+                        {extra.map((photo) => (
+                          <li>
+                            <a
+                              class="playmeet-photo-link"
+                              href={photo.full_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <img
+                                src={photo.thumb_url}
+                                alt={photo.alt}
+                                width={photo.thumb_width}
+                                height={photo.thumb_height}
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </>
+              )}
+            </section>
+          );
+        })
+      )
+    }
+  </main>
+</BaseLayout>
