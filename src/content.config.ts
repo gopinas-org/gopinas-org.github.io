@@ -24,14 +24,6 @@ function assertArchivePublishedFields(): void {
 
 assertArchivePublishedFields();
 
-const flickrAlbumSchema = z.object({
-  href: z.string().url(),
-  preview_src: z.string().url(),
-  embed_title: z.string().optional(),
-  preview_width: z.number().optional(),
-  preview_height: z.number().optional(),
-});
-
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
   schema: z.object({
@@ -40,7 +32,6 @@ const news = defineCollection({
     excerpt: z.string().optional(),
     image: z.string().optional(),
     image_alt: z.string().optional(),
-    flickr_album: flickrAlbumSchema.optional(),
   }),
 });
 

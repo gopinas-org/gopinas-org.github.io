@@ -561,13 +561,6 @@ main .article-date time {
 .playmeet-more[open] .playmeet-more-open {
   display: inline;
 }
-.flickr-embed .flickr-embed-ratio {
-  max-width: 100%;
-  overflow: hidden;
-}
-.flickr-embed iframe {
-  max-width: 100%;
-}
 .event-registration-embed iframe {
   border: 0;
   max-width: 100%;

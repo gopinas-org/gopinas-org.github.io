@@ -30,6 +30,7 @@ function extraPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
     return (
       <section
         class="playmeet-entry mb-5"
+        id={playmeet.id}
         aria-labelledby={headingId}
         data-chapter={playmeet.chapter ?? 'gopinas'}
         data-club={playmeet.club ?? ''}
