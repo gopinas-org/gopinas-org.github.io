@@ -4,7 +4,7 @@ chapter: bgc
 title: BGC Saturday Playmeet
 date: "2026-09-26"
 venue: "Commune Café"
-published: false
+published: true
 photos:
   - slug: "01"
     width: 2048

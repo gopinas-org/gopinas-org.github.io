@@ -4,7 +4,7 @@ chapter: bgc
 title: BGC Saturday Playmeet
 date: "2026-10-17"
 venue: "Commune Café"
-published: false
+published: true
 photos:
   - slug: "01"
     width: 1536
@@ -36,12 +36,6 @@ photos:
     thumb_width: 480
     thumb_height: 360
     alt: BGC Saturday Playmeet on 2026-10-17, photo 5
-  - slug: "06"
-    width: 2048
-    height: 1536
-    thumb_width: 480
-    thumb_height: 360
-    alt: BGC Saturday Playmeet on 2026-10-17, photo 6
   - slug: "07"
     width: 2048
     height: 1536
