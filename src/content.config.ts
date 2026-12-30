@@ -66,6 +66,8 @@ const articles = defineCollection({
 
 const archivePhotoSchema = z.object({
   slug: z.string().min(1),
+  full_key: z.string().regex(/^events\/[a-z0-9-]+\/[a-z0-9-]+-full\.webp$/).optional(),
+  thumb_key: z.string().regex(/^events\/[a-z0-9-]+\/[a-z0-9-]+-thumb\.webp$/).optional(),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   thumb_width: z.number().int().positive(),

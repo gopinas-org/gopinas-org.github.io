@@ -80,11 +80,29 @@ export async function loadPlaymeets(): Promise<Playmeet[]> {
       chapter: entry.data.chapter,
       club: entry.data.club,
       published: entry.data.published,
-      photos: entry.data.photos.map((photo) => ({
-        ...photo,
-        full_url: eventPhotoUrl(entry.id, photo.slug, 'full'),
-        thumb_url: eventPhotoUrl(entry.id, photo.slug, 'thumb'),
-      })),
+      photos: entry.data.photos.map((photo) => {
+        if (Boolean(photo.full_key) !== Boolean(photo.thumb_key)) {
+          throw new Error('Event ' + entry.id + ' photo ' + photo.slug + ' must define both full_key and thumb_key');
+        }
+        for (const key of [photo.full_key, photo.thumb_key]) {
+          if (key && !key.startsWith('events/' + entry.id + '/' + entry.id + '-')) {
+            throw new Error('Event ' + entry.id + ' photo ' + photo.slug + ' has a key for another event');
+          }
+        }
+        if (photo.full_key && photo.thumb_key &&
+            photo.full_key.replace(/-full\.webp$/, '') !== photo.thumb_key.replace(/-thumb\.webp$/, '')) {
+          throw new Error('Event ' + entry.id + ' photo ' + photo.slug + ' has mismatched full and thumbnail keys');
+        }
+        return {
+          ...photo,
+          full_url: photo.full_key
+            ? PUBLIC_PHOTOS_BASE_URL + '/' + photo.full_key
+            : eventPhotoUrl(entry.id, photo.slug, 'full'),
+          thumb_url: photo.thumb_key
+            ? PUBLIC_PHOTOS_BASE_URL + '/' + photo.thumb_key
+            : eventPhotoUrl(entry.id, photo.slug, 'thumb'),
+        };
+      }),
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 }
