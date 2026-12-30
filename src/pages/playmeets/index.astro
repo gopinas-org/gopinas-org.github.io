@@ -1,17 +1,16 @@
 ---
 import BaseLayout from '../../components/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
-import playmeetsData from '../../data/playmeets.json';
 import {
   PLAYMEET_PREVIEW_COUNT,
   formatPlaymeetDate,
+  loadPlaymeetsManifest,
   photoCountLabel,
   sortPlaymeetsNewestFirst,
-  type Playmeet,
   type PlaymeetPhoto,
 } from '../../lib/playmeets';
 
-const playmeets = sortPlaymeetsNewestFirst(playmeetsData as Playmeet[]);
+const playmeets = sortPlaymeetsNewestFirst(await loadPlaymeetsManifest());
 
 function previewPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
   return photos.slice(0, PLAYMEET_PREVIEW_COUNT);
