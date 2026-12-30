@@ -1,6 +1,28 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { assertEventScope } from './lib/chapters';
+
+function assertArchivePublishedFields(): void {
+  const dir = join(process.cwd(), 'src/content/events');
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith('.md')) continue;
+    const text = readFileSync(join(dir, name), 'utf8');
+    if (!/^type:\s/m.test(text)) continue;
+    const match = text.match(/^published:\s*(.*)$/m);
+    if (!match) {
+      throw new Error(`${name} is missing required field published`);
+    }
+    const value = match[1].trim();
+    if (value !== 'true' && value !== 'false') {
+      throw new Error(`${name} published must be a boolean, received ${value}`);
+    }
+  }
+}
+
+assertArchivePublishedFields();
 
 const flickrAlbumSchema = z.object({
   href: z.string().url(),
@@ -42,18 +64,54 @@ const articles = defineCollection({
   }),
 });
 
+const archivePhotoSchema = z.object({
+  slug: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  thumb_width: z.number().int().positive(),
+  thumb_height: z.number().int().positive(),
+  alt: z.string().min(1),
+});
+
+const archiveEventSchema = z
+  .object({
+    type: z.enum(['playmeet', 'tournament', 'workshop', 'meetup']),
+    chapter: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    club: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    title: z.string().min(1),
+    date: z.preprocess(
+      (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value),
+      z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    ),
+    venue: z.string().min(1),
+    published: z.boolean(),
+    photos: z.array(archivePhotoSchema),
+  })
+  .superRefine((event, ctx) => {
+    try {
+      assertEventScope('archive event', event.chapter, event.club);
+    } catch (error) {
+      ctx.addIssue({
+        code: 'custom',
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  });
+
+const listingEventSchema = z.object({
+  title: z.string(),
+  event_date: z.coerce.date(),
+  end_date: z.coerce.date().optional(),
+  location: z.string().optional(),
+  registration_url: z.string().optional(),
+  registration_embed_url: z.string().url().optional(),
+  image: z.string().optional(),
+  image_alt: z.string().optional(),
+});
+
 const events = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/events' }),
-  schema: z.object({
-    title: z.string(),
-    event_date: z.coerce.date(),
-    end_date: z.coerce.date().optional(),
-    location: z.string().optional(),
-    registration_url: z.string().optional(),
-    registration_embed_url: z.string().url().optional(),
-    image: z.string().optional(),
-    image_alt: z.string().optional(),
-  }),
+  schema: z.union([archiveEventSchema, listingEventSchema]),
 });
 
 export const collections = { news, articles, events };

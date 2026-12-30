@@ -2,10 +2,10 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 import CdnImage from '../../components/CdnImage.astro';
 import Hero from '../../components/Hero.astro';
-import { getCollection } from 'astro:content';
 import { formatDate } from '../../lib/formatDate';
+import { loadListingEvents } from '../../lib/playmeets';
 
-const sorted = (await getCollection('events')).sort((a, b) => b.data.event_date.valueOf() - a.data.event_date.valueOf());
+const sorted = (await loadListingEvents()).sort((a, b) => b.data.event_date.valueOf() - a.data.event_date.valueOf());
 ---
 
 <BaseLayout

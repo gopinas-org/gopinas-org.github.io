@@ -5,11 +5,12 @@ import Hero from '../components/Hero.astro';
 import ArticleShowcase from '../components/ArticleShowcase.astro';
 import { getCollection } from 'astro:content';
 import { formatDate, toYmdLocal } from '../lib/formatDate';
+import { loadListingEvents } from '../lib/playmeets';
 
 const allNews = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const newsList = allNews.slice(0, 10);
 
-const allEvents = (await getCollection('events')).sort(
+const allEvents = (await loadListingEvents()).sort(
   (a, b) => a.data.event_date.valueOf() - b.data.event_date.valueOf(),
 );
 const today = toYmdLocal(new Date());

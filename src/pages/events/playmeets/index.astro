@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../../components/BaseLayout.astro';
+import Hero from '../../../components/Hero.astro';
+import PlaymeetList from '../../../components/PlaymeetList.astro';
+import { chapters } from '../../../lib/chapters';
+import { chapterSections, loadPlaymeets } from '../../../lib/playmeets';
+
+const playmeets = await loadPlaymeets();
+const sections = chapterSections(playmeets);
+---
+
+<BaseLayout
+  title="Playmeets | GoPinas"
+  description="Past playmeets from Go Federation of the Philippines, with dates, venues, and photos."
+  canonicalPath="/events/playmeets/"
+>
+  <Hero variant="compact" />
+  <main class="container container-lg py-4 pb-5 flex-grow-1">
+    <h1 class="heading-rule fs-3 fw-bold mb-3">Playmeets</h1>
+    <p class="mb-3">
+      Past playmeets, newest first. Each entry lists the date, venue, and photos from that session.
+      <a href="/chapters/">Chapters</a>
+    </p>
+    {
+      chapters.length > 0 && (
+        <p class="playmeet-filters mb-4">
+          <a href="/events/playmeets/">All chapters</a>
+          {chapters.map((chapter) => (
+            <>
+              <span aria-hidden="true"> · </span>
+              <a href={`/events/playmeets/?chapter=${chapter.slug}`}>{chapter.name}</a>
+            </>
+          ))}
+        </p>
+      )
+    }
+    <p class="playmeet-filter-status visually-hidden" data-playmeet-filter-status></p>
+    {
+      sections.length === 0 ? (
+        <p>Photos coming soon.</p>
+      ) : (
+        sections.map((section) => (
+          <section
+            class="playmeet-club mb-5"
+            id={section.slug}
+            data-chapter-section={section.slug}
+            aria-labelledby={`${section.slug}-heading`}
+          >
+            <h2 id={`${section.slug}-heading`} class="fs-3 fw-bold mb-3">
+              {section.slug === 'gopinas' ? section.name : <a href={`/chapters/${section.slug}/`}>{section.name}</a>}
+            </h2>
+            {section.playmeets.length === 0 ? (
+              <p>Photos coming soon.</p>
+            ) : (
+              <PlaymeetList playmeets={section.playmeets} />
+            )}
+          </section>
+        ))
+      )
+    }
+    <p class="playmeet-filter-empty" data-playmeet-filter-empty hidden>Photos coming soon.</p>
+  </main>
+</BaseLayout>
+
+<script>
+  const chapter = new URLSearchParams(window.location.search).get('chapter');
+  if (chapter) {
+    const sections = document.querySelectorAll<HTMLElement>('[data-chapter-section]');
+    let visible = 0;
+    sections.forEach((section) => {
+      const match = section.dataset.chapterSection === chapter;
+      section.hidden = !match;
+      if (match) visible += 1;
+    });
+    const empty = document.querySelector<HTMLElement>('[data-playmeet-filter-empty]');
+    if (empty) empty.hidden = visible > 0;
+    const status = document.querySelector('[data-playmeet-filter-status]');
+    if (status) status.textContent = visible > 0 ? `Showing ${chapter} playmeets` : 'Photos coming soon.';
+  }
+</script>
