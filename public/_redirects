@@ -1,0 +1,25 @@
+# GO-39: old Meetup URLs and /playmeets → /events/playmeets/. Real 301s after the GO-98 Cloudflare cutover.
+# GitHub Pages ignores this file; Astro meta-refresh pages cover the same paths until then.
+/playmeets /events/playmeets/ 301
+/playmeets/ /events/playmeets/ 301
+/playmeets/* /events/playmeets/ 301
+/meetups /events/playmeets/#bgc 301
+/meetups/ /events/playmeets/#bgc 301
+/meetups/* /events/playmeets/#bgc 301
+/meetup /events/playmeets/#bgc 301
+/meetup/ /events/playmeets/#bgc 301
+/meetup/* /events/playmeets/#bgc 301
+/events/gopinas-bgc-saturday-meetups /events/playmeets/#bgc 301
+/events/gopinas-bgc-saturday-meetups/ /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-02-07 /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-02-07/ /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-02-21 /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-02-21/ /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-02-28 /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-02-28/ /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-03-21 /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-03-21/ /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-03-28 /events/playmeets/#bgc 301
+/news/gopinas-bgc-meetup-2026-03-28/ /events/playmeets/#bgc 301
+/news/gopinas-bgc-no-meetup-2026-04-04 /events/playmeets/#bgc 301
+/news/gopinas-bgc-no-meetup-2026-04-04/ /events/playmeets/#bgc 301
