@@ -27,7 +27,7 @@ export type Playmeet = {
   title: string;
   chapter?: string;
   club?: string;
-  consent: 'pending' | 'approved';
+  published: boolean;
   photos: PlaymeetPhoto[];
 };
 
@@ -71,26 +71,21 @@ export async function loadArchiveEvents(): Promise<ArchiveEvent[]> {
 export async function loadPlaymeets(): Promise<Playmeet[]> {
   const events = await loadArchiveEvents();
   return events
-    .filter((entry) => entry.data.type === 'playmeet')
-    .map((entry) => {
-      const approved = entry.data.consent === 'approved';
-      return {
-        id: entry.id,
-        date: entry.data.date,
-        venue: entry.data.venue,
-        title: entry.data.title,
-        chapter: entry.data.chapter,
-        club: entry.data.club,
-        consent: entry.data.consent,
-        photos: approved
-          ? entry.data.photos.map((photo) => ({
-              ...photo,
-              full_url: eventPhotoUrl(entry.id, photo.slug, 'full'),
-              thumb_url: eventPhotoUrl(entry.id, photo.slug, 'thumb'),
-            }))
-          : [],
-      };
-    })
+    .filter((entry) => entry.data.type === 'playmeet' && entry.data.published)
+    .map((entry) => ({
+      id: entry.id,
+      date: entry.data.date,
+      venue: entry.data.venue,
+      title: entry.data.title,
+      chapter: entry.data.chapter,
+      club: entry.data.club,
+      published: entry.data.published,
+      photos: entry.data.photos.map((photo) => ({
+        ...photo,
+        full_url: eventPhotoUrl(entry.id, photo.slug, 'full'),
+        thumb_url: eventPhotoUrl(entry.id, photo.slug, 'thumb'),
+      })),
+    }))
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 }
 

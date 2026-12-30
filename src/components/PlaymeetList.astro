@@ -39,19 +39,13 @@ function extraPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
         </h3>
         <p class="playmeet-meta small mb-3">
           <span>{playmeet.venue}</span>
-          {playmeet.consent === 'approved' && (
-            <>
-              <span class="playmeet-meta-sep" aria-hidden="true">
-                {' '}
-                ·{' '}
-              </span>
-              <span>{photoCountLabel(playmeet.photos.length)}</span>
-            </>
-          )}
+          <span class="playmeet-meta-sep" aria-hidden="true">
+            {' '}
+            ·{' '}
+          </span>
+          <span>{photoCountLabel(playmeet.photos.length)}</span>
         </p>
-        {playmeet.consent !== 'approved' ? (
-          <p class="mb-0">Photos are not published yet.</p>
-        ) : playmeet.photos.length === 0 ? (
+        {playmeet.photos.length === 0 ? (
           <p class="mb-0">No photos from this playmeet yet.</p>
         ) : (
           <>

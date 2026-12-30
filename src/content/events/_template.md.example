@@ -1,0 +1,11 @@
+---
+# Example archive event. Copy to <YYYY-MM-DD>-<scope>-<type>.md.
+# New entries must start unpublished. The GO-51 publish script must write published: false.
+type: playmeet
+chapter: bgc
+title: BGC Saturday Playmeet
+date: "2026-12-05"
+venue: "Commune Café"
+published: false
+photos: []
+---

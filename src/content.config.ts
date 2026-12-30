@@ -1,7 +1,28 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { assertEventScope } from './lib/chapters';
+
+function assertArchivePublishedFields(): void {
+  const dir = join(process.cwd(), 'src/content/events');
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith('.md')) continue;
+    const text = readFileSync(join(dir, name), 'utf8');
+    if (!/^type:\s/m.test(text)) continue;
+    const match = text.match(/^published:\s*(.*)$/m);
+    if (!match) {
+      throw new Error(`${name} is missing required field published`);
+    }
+    const value = match[1].trim();
+    if (value !== 'true' && value !== 'false') {
+      throw new Error(`${name} published must be a boolean, received ${value}`);
+    }
+  }
+}
+
+assertArchivePublishedFields();
 
 const flickrAlbumSchema = z.object({
   href: z.string().url(),
@@ -63,7 +84,7 @@ const archiveEventSchema = z
       z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     ),
     venue: z.string().min(1),
-    consent: z.enum(['pending', 'approved']),
+    published: z.boolean(),
     photos: z.array(archivePhotoSchema),
   })
   .superRefine((event, ctx) => {
