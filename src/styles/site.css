@@ -488,8 +488,12 @@ main .article-date time {
   outline: 2px solid rgba(0, 59, 154, 0.55);
   outline-offset: 2px;
 }
+.playmeet-club,
 .playmeet-entry {
   scroll-margin-top: 5rem;
+}
+.playmeet-entry h3 {
+  margin-top: 0;
 }
 .playmeet-meta {
   color: var(--bs-primary);

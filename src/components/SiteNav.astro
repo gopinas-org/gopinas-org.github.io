@@ -9,7 +9,7 @@ interface Props {
 const { pathname } = Astro.props;
 const p = pathname.replace(/\/$/, '') || '/';
 const isHome = p === '/' || p === '';
-const isPlaymeets = p === '/playmeets';
+const isPlaymeets = p === '/events/playmeets';
 const isAboutGo = p === '/about-go';
 const isAbout = p === '/about';
 ---
@@ -37,7 +37,7 @@ const isAbout = p === '/about';
     </a>
     <div class="site-subnav-links d-flex flex-wrap justify-content-center gap-4 small">
       <a class="fw-semibold" href="/" aria-current={isHome ? 'page' : undefined}>Home</a>
-      <a class="fw-semibold" href="/playmeets/" aria-current={isPlaymeets ? 'page' : undefined}>Events</a>
+      <a class="fw-semibold" href="/events/playmeets/" aria-current={isPlaymeets ? 'page' : undefined}>Events</a>
       <a class="fw-semibold" href="/about-go/" aria-current={isAboutGo ? 'page' : undefined}>About Go</a>
       <a class="fw-semibold" href="/about/" aria-current={isAbout ? 'page' : undefined}>About Us</a>
     </div>
