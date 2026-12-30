@@ -103,8 +103,7 @@ export function chapterSections(playmeets: Playmeet[]): { slug: string; name: st
       slug: chapter.slug,
       name: chapter.name,
       playmeets: playmeetsForChapter(playmeets, chapter.slug),
-    }))
-    .filter((section) => section.playmeets.length > 0);
+    }));
 
   const federation = playmeets.filter((playmeet) => !playmeet.chapter);
   if (federation.length > 0) {
