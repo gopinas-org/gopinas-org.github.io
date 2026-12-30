@@ -1,147 +1,123 @@
-import { z } from 'astro/zod';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { assertEventScope, chapters, getChapter } from './chapters';
+
+export type ArchiveEvent = CollectionEntry<'events'> & {
+  data: Extract<CollectionEntry<'events'>['data'], { type: string }>;
+};
+
+export type ListingEvent = CollectionEntry<'events'> & {
+  data: Extract<CollectionEntry<'events'>['data'], { event_date: Date }>;
+};
 
 export type PlaymeetPhoto = {
-  full_url: string;
-  thumb_url: string;
+  slug: string;
   width: number;
   height: number;
   thumb_width: number;
   thumb_height: number;
   alt: string;
+  full_url: string;
+  thumb_url: string;
 };
 
 export type Playmeet = {
+  id: string;
   date: string;
   venue: string;
   title: string;
+  chapter?: string;
+  club?: string;
   photos: PlaymeetPhoto[];
-};
-
-export type PlaymeetClubIndexEntry = {
-  slug: string;
-  name: string;
-  venue: string;
-  manifest_url: string;
-  event_count: number;
-  photo_count: number;
-  latest_date: string;
-};
-
-export type PlaymeetClub = {
-  slug: string;
-  name: string;
-  venue: string;
-  events: Playmeet[];
 };
 
 export const PLAYMEET_PREVIEW_COUNT = 6;
 
 const DEFAULT_PHOTOS_BASE_URL = 'https://media.gopinas.org';
 
-/** Photo/manifest host. Override with PUBLIC_PHOTOS_BASE_URL. */
 export const PUBLIC_PHOTOS_BASE_URL = (
   import.meta.env.PUBLIC_PHOTOS_BASE_URL || DEFAULT_PHOTOS_BASE_URL
 ).replace(/\/$/, '');
 
-export const PLAYMEETS_INDEX_URL = `${PUBLIC_PHOTOS_BASE_URL}/events/playmeets/index.json`;
-
-const playmeetPhotoSchema = z.object({
-  full_url: z.string().url().startsWith(`${PUBLIC_PHOTOS_BASE_URL}/`),
-  thumb_url: z.string().url().startsWith(`${PUBLIC_PHOTOS_BASE_URL}/`),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  thumb_width: z.number().int().positive(),
-  thumb_height: z.number().int().positive(),
-  alt: z.string().min(1),
-});
-
-const playmeetSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  venue: z.string().min(1),
-  title: z.string().min(1),
-  photos: z.array(playmeetPhotoSchema).min(1),
-});
-
-const clubIndexEntrySchema = z.object({
-  slug: z.string().regex(/^[a-z0-9-]+$/),
-  name: z.string().min(1),
-  venue: z.string().min(1),
-  manifest_url: z.string().url().startsWith(`${PUBLIC_PHOTOS_BASE_URL}/`),
-  event_count: z.number().int().nonnegative(),
-  photo_count: z.number().int().nonnegative(),
-  latest_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-});
-
-const playmeetsIndexSchema = z.object({
-  clubs: z.array(clubIndexEntrySchema).min(1),
-  updated: z.string().min(1),
-});
-
-const clubManifestSchema = z.object({
-  club: z.string().min(1),
-  name: z.string().min(1),
-  venue: z.string().min(1),
-  events: z.array(playmeetSchema).min(1),
-});
-
-async function fetchJson(url: string): Promise<unknown> {
-  let response: Response;
-  try {
-    response = await fetch(url);
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to fetch ${url}: ${detail}`);
-  }
-
-  if (!response.ok) {
-    throw new Error(`Request failed (${response.status} ${response.statusText}): ${url}`);
-  }
-
-  try {
-    return await response.json();
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`Response from ${url} is not valid JSON: ${detail}`);
-  }
+export function isArchiveEvent(entry: CollectionEntry<'events'>): entry is ArchiveEvent {
+  return 'type' in entry.data;
 }
 
-export async function loadPlaymeetClubs(): Promise<PlaymeetClub[]> {
-  const indexData = await fetchJson(PLAYMEETS_INDEX_URL);
-  const index = playmeetsIndexSchema.safeParse(indexData);
-  if (!index.success) {
-    throw new Error(`Playmeets index from ${PLAYMEETS_INDEX_URL} is invalid: ${index.error.message}`);
-  }
+export function isListingEvent(entry: CollectionEntry<'events'>): entry is ListingEvent {
+  return 'event_date' in entry.data;
+}
 
-  const clubs: PlaymeetClub[] = [];
-  for (const club of index.data.clubs) {
-    const manifestData = await fetchJson(club.manifest_url);
-    const manifest = clubManifestSchema.safeParse(manifestData);
-    if (!manifest.success) {
-      throw new Error(
-        `Playmeets manifest from ${club.manifest_url} is invalid: ${manifest.error.message}`,
-      );
+export function eventPhotoUrl(eventId: string, slug: string, size: 'full' | 'thumb'): string {
+  return `${PUBLIC_PHOTOS_BASE_URL}/events/${eventId}/${size}/${slug}.webp`;
+}
+
+function expectedEventId(entry: ArchiveEvent): string {
+  const scope = entry.data.chapter ?? 'gopinas';
+  return `${entry.data.date}-${scope}-${entry.data.type}`;
+}
+
+export async function loadArchiveEvents(): Promise<ArchiveEvent[]> {
+  const entries = (await getCollection('events')).filter(isArchiveEvent);
+  for (const entry of entries) {
+    assertEventScope(entry.id, entry.data.chapter, entry.data.club);
+    const expected = expectedEventId(entry);
+    if (entry.id !== expected) {
+      throw new Error(`Event file ${entry.id}.md should be named ${expected}.md`);
     }
-    if (manifest.data.events.length === 0) {
-      throw new Error(`Playmeets manifest from ${club.manifest_url} has no events`);
-    }
-    clubs.push({
-      slug: club.slug,
-      name: manifest.data.name || club.name,
-      venue: manifest.data.venue || club.venue,
-      events: sortPlaymeetsNewestFirst(manifest.data.events),
-    });
   }
+  return entries;
+}
 
-  if (clubs.length === 0) {
-    throw new Error(`Playmeets index from ${PLAYMEETS_INDEX_URL} listed no clubs`);
+export async function loadApprovedPlaymeets(): Promise<Playmeet[]> {
+  const events = await loadArchiveEvents();
+  return events
+    .filter((entry) => entry.data.type === 'playmeet' && entry.data.consent === 'approved')
+    .map((entry) => ({
+      id: entry.id,
+      date: entry.data.date,
+      venue: entry.data.venue,
+      title: entry.data.title,
+      chapter: entry.data.chapter,
+      club: entry.data.club,
+      photos: entry.data.photos.map((photo) => ({
+        ...photo,
+        full_url: eventPhotoUrl(entry.id, photo.slug, 'full'),
+        thumb_url: eventPhotoUrl(entry.id, photo.slug, 'thumb'),
+      })),
+    }))
+    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+}
+
+export async function loadListingEvents(): Promise<ListingEvent[]> {
+  return (await getCollection('events')).filter(isListingEvent);
+}
+
+export function playmeetsForChapter(playmeets: Playmeet[], chapterSlug: string): Playmeet[] {
+  return playmeets.filter((playmeet) => playmeet.chapter === chapterSlug);
+}
+
+export function chapterSections(playmeets: Playmeet[]): { slug: string; name: string; playmeets: Playmeet[] }[] {
+  const sections = chapters
+    .map((chapter) => ({
+      slug: chapter.slug,
+      name: chapter.name,
+      playmeets: playmeetsForChapter(playmeets, chapter.slug),
+    }))
+    .filter((section) => section.playmeets.length > 0);
+
+  const federation = playmeets.filter((playmeet) => !playmeet.chapter);
+  if (federation.length > 0) {
+    sections.push({ slug: 'gopinas', name: 'GoPinas', playmeets: federation });
   }
+  return sections;
+}
 
-  return clubs;
+export function chapterName(slug: string | undefined): string {
+  if (!slug) return 'GoPinas';
+  return getChapter(slug)?.name ?? slug;
 }
 
 const YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Human-readable playmeet date, e.g. "Saturday, 28 November 2026". */
 export function formatPlaymeetDate(ymd: string): string {
   const match = YMD_RE.exec(ymd);
   if (!match) return ymd;
@@ -155,10 +131,6 @@ export function formatPlaymeetDate(ymd: string): string {
     month: 'long',
     year: 'numeric',
   });
-}
-
-export function sortPlaymeetsNewestFirst(playmeets: Playmeet[]): Playmeet[] {
-  return [...playmeets].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function photoCountLabel(count: number): string {

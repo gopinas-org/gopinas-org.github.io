@@ -1,117 +1,76 @@
 ---
 import BaseLayout from '../../../components/BaseLayout.astro';
 import Hero from '../../../components/Hero.astro';
-import {
-  PLAYMEET_PREVIEW_COUNT,
-  formatPlaymeetDate,
-  loadPlaymeetClubs,
-  photoCountLabel,
-  type PlaymeetPhoto,
-} from '../../../lib/playmeets';
+import PlaymeetList from '../../../components/PlaymeetList.astro';
+import { chapters } from '../../../lib/chapters';
+import { chapterSections, loadApprovedPlaymeets } from '../../../lib/playmeets';
 
-const clubs = await loadPlaymeetClubs();
-
-function previewPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
-  return photos.slice(0, PLAYMEET_PREVIEW_COUNT);
-}
-
-function extraPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
-  return photos.slice(PLAYMEET_PREVIEW_COUNT);
-}
+const playmeets = await loadApprovedPlaymeets();
+const sections = chapterSections(playmeets);
 ---
 
 <BaseLayout
   title="Playmeets | GoPinas"
-  description="Past club playmeets from Go Federation of the Philippines, with dates, venues, and photos."
+  description="Past playmeets from Go Federation of the Philippines, with dates, venues, and photos."
   canonicalPath="/events/playmeets/"
 >
   <Hero variant="compact" />
   <main class="container container-lg py-4 pb-5 flex-grow-1">
     <h1 class="heading-rule fs-3 fw-bold mb-3">Playmeets</h1>
-    <p class="mb-4">
-      Past playmeets by club. Each entry lists the date, venue, and photos from that session.
+    <p class="mb-3">
+      Past playmeets, newest first. Each entry lists the date, venue, and photos from that session.
+      <a href="/chapters/">Chapters</a>
     </p>
     {
-      clubs.map((club) => (
-        <section class="playmeet-club mb-5" id={club.slug} aria-labelledby={`${club.slug}-heading`}>
-          <h2 id={`${club.slug}-heading`} class="fs-3 fw-bold mb-3">
-            {club.name}
-          </h2>
-          {club.events.map((playmeet) => {
-            const headingId = `playmeet-${club.slug}-${playmeet.date}`;
-            const preview = previewPhotos(playmeet.photos);
-            const extra = extraPhotos(playmeet.photos);
-            const readableDate = formatPlaymeetDate(playmeet.date);
-            return (
-              <section class="playmeet-entry mb-5" aria-labelledby={headingId}>
-                <h3 id={headingId} class="fs-4 fw-bold mb-1">
-                  {readableDate}
-                </h3>
-                <p class="playmeet-meta small mb-3">
-                  <span>{playmeet.venue}</span>
-                  <span class="playmeet-meta-sep" aria-hidden="true">
-                    {' '}
-                    ·{' '}
-                  </span>
-                  <span>{photoCountLabel(playmeet.photos.length)}</span>
-                </p>
-                <ul class="playmeet-grid list-unstyled mb-0">
-                  {preview.map((photo) => (
-                    <li>
-                      <a
-                        class="playmeet-photo-link"
-                        href={photo.full_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <img
-                          src={photo.thumb_url}
-                          alt={photo.alt}
-                          width={photo.thumb_width}
-                          height={photo.thumb_height}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span class="visually-hidden"> (opens full-size photo in a new tab)</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                {extra.length > 0 && (
-                  <details class="playmeet-more mt-3">
-                    <summary class="playmeet-more-summary">
-                      <span class="playmeet-more-closed">Show all {playmeet.photos.length} photos</span>
-                      <span class="playmeet-more-open">Show fewer photos</span>
-                    </summary>
-                    <ul class="playmeet-grid list-unstyled mt-3 mb-0">
-                      {extra.map((photo) => (
-                        <li>
-                          <a
-                            class="playmeet-photo-link"
-                            href={photo.full_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <img
-                              src={photo.thumb_url}
-                              alt={photo.alt}
-                              width={photo.thumb_width}
-                              height={photo.thumb_height}
-                              loading="lazy"
-                              decoding="async"
-                            />
-                            <span class="visually-hidden"> (opens full-size photo in a new tab)</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </section>
-            );
-          })}
-        </section>
-      ))
+      chapters.length > 0 && (
+        <p class="playmeet-filters mb-4">
+          <a href="/events/playmeets/">All chapters</a>
+          {chapters.map((chapter) => (
+            <>
+              <span aria-hidden="true"> · </span>
+              <a href={`/events/playmeets/?chapter=${chapter.slug}`}>{chapter.name}</a>
+            </>
+          ))}
+        </p>
+      )
     }
+    <p class="playmeet-filter-status visually-hidden" data-playmeet-filter-status></p>
+    {
+      sections.length === 0 ? (
+        <p>No past playmeets listed yet.</p>
+      ) : (
+        sections.map((section) => (
+          <section
+            class="playmeet-club mb-5"
+            id={section.slug}
+            data-chapter-section={section.slug}
+            aria-labelledby={`${section.slug}-heading`}
+          >
+            <h2 id={`${section.slug}-heading`} class="fs-3 fw-bold mb-3">
+              {section.slug === 'gopinas' ? section.name : <a href={`/chapters/${section.slug}/`}>{section.name}</a>}
+            </h2>
+            <PlaymeetList playmeets={section.playmeets} />
+          </section>
+        ))
+      )
+    }
+    <p class="playmeet-filter-empty" data-playmeet-filter-empty hidden>No playmeets match that chapter.</p>
   </main>
 </BaseLayout>
+
+<script>
+  const chapter = new URLSearchParams(window.location.search).get('chapter');
+  if (chapter) {
+    const sections = document.querySelectorAll<HTMLElement>('[data-chapter-section]');
+    let visible = 0;
+    sections.forEach((section) => {
+      const match = section.dataset.chapterSection === chapter;
+      section.hidden = !match;
+      if (match) visible += 1;
+    });
+    const empty = document.querySelector<HTMLElement>('[data-playmeet-filter-empty]');
+    if (empty) empty.hidden = visible > 0;
+    const status = document.querySelector('[data-playmeet-filter-status]');
+    if (status) status.textContent = visible > 0 ? `Showing ${chapter} playmeets` : 'No playmeets match that chapter.';
+  }
+</script>

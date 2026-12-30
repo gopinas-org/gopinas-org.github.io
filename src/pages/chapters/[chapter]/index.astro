@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../../components/BaseLayout.astro';
+import Hero from '../../../components/Hero.astro';
+import { chapters, getChapter } from '../../../lib/chapters';
+import { loadApprovedPlaymeets, playmeetsForChapter } from '../../../lib/playmeets';
+
+export function getStaticPaths() {
+  return chapters.map((chapter) => ({ params: { chapter: chapter.slug } }));
+}
+
+const chapter = getChapter(Astro.params.chapter ?? '');
+if (!chapter) {
+  throw new Error(`Unknown chapter: ${Astro.params.chapter}`);
+}
+
+const playmeets = playmeetsForChapter(await loadApprovedPlaymeets(), chapter.slug);
+---
+
+<BaseLayout
+  title={`${chapter.name} | GoPinas`}
+  description={`${chapter.name} chapter of Go Federation of the Philippines.`}
+  canonicalPath={`/chapters/${chapter.slug}/`}
+>
+  <Hero variant="compact" />
+  <main class="container container-lg py-4 pb-5 flex-grow-1">
+    <p class="mb-2"><a href="/chapters/">Chapters</a></p>
+    <h1 class="heading-rule fs-3 fw-bold mb-3">{chapter.name}</h1>
+    <dl class="mb-4">
+      <dt>Venue</dt>
+      <dd>{chapter.venue ?? 'Not listed'}</dd>
+      <dt>Schedule</dt>
+      <dd>{chapter.schedule ?? 'Not listed'}</dd>
+      <dt>Contact</dt>
+      <dd>{chapter.contact ?? 'Not listed'}</dd>
+      {chapter.region && (
+        <>
+          <dt>Region</dt>
+          <dd>{chapter.region}</dd>
+        </>
+      )}
+    </dl>
+    <h2 class="fs-4 fw-bold mb-3">Clubs</h2>
+    {
+      chapter.clubs.length === 0 ? (
+        <p>No clubs listed yet.</p>
+      ) : (
+        <ul>
+          {chapter.clubs.map((club) => (
+            <li>
+              {club.name}
+              {club.venue ? ` — ${club.venue}` : ''}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <h2 class="fs-4 fw-bold mb-3">Playmeets</h2>
+    <p>
+      <a href={`/chapters/${chapter.slug}/playmeets/`}>
+        {playmeets.length === 1 ? '1 past playmeet' : `${playmeets.length} past playmeets`}
+      </a>
+    </p>
+  </main>
+</BaseLayout>

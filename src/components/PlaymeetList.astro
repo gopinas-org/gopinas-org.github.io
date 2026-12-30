@@ -1,0 +1,99 @@
+---
+import {
+  PLAYMEET_PREVIEW_COUNT,
+  formatPlaymeetDate,
+  photoCountLabel,
+  type Playmeet,
+  type PlaymeetPhoto,
+} from '../lib/playmeets';
+
+interface Props {
+  playmeets: Playmeet[];
+}
+
+const { playmeets } = Astro.props;
+
+function previewPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
+  return photos.slice(0, PLAYMEET_PREVIEW_COUNT);
+}
+
+function extraPhotos(photos: PlaymeetPhoto[]): PlaymeetPhoto[] {
+  return photos.slice(PLAYMEET_PREVIEW_COUNT);
+}
+---
+
+{
+  playmeets.map((playmeet) => {
+    const headingId = `playmeet-${playmeet.id}`;
+    const preview = previewPhotos(playmeet.photos);
+    const extra = extraPhotos(playmeet.photos);
+    return (
+      <section
+        class="playmeet-entry mb-5"
+        aria-labelledby={headingId}
+        data-chapter={playmeet.chapter ?? 'gopinas'}
+        data-club={playmeet.club ?? ''}
+      >
+        <h3 id={headingId} class="fs-4 fw-bold mb-1">
+          {formatPlaymeetDate(playmeet.date)}
+        </h3>
+        <p class="playmeet-meta small mb-3">
+          <span>{playmeet.venue}</span>
+          <span class="playmeet-meta-sep" aria-hidden="true">
+            {' '}
+            ·{' '}
+          </span>
+          <span>{photoCountLabel(playmeet.photos.length)}</span>
+        </p>
+        {playmeet.photos.length === 0 ? (
+          <p class="mb-0">No photos from this playmeet yet.</p>
+        ) : (
+          <>
+            <ul class="playmeet-grid list-unstyled mb-0">
+              {preview.map((photo) => (
+                <li>
+                  <a class="playmeet-photo-link" href={photo.full_url} target="_blank" rel="noopener noreferrer">
+                    <img
+                      src={photo.thumb_url}
+                      alt={photo.alt}
+                      width={photo.thumb_width}
+                      height={photo.thumb_height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="visually-hidden"> (opens full-size photo in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {extra.length > 0 && (
+              <details class="playmeet-more mt-3">
+                <summary class="playmeet-more-summary">
+                  <span class="playmeet-more-closed">Show all {playmeet.photos.length} photos</span>
+                  <span class="playmeet-more-open">Show fewer photos</span>
+                </summary>
+                <ul class="playmeet-grid list-unstyled mt-3 mb-0">
+                  {extra.map((photo) => (
+                    <li>
+                      <a class="playmeet-photo-link" href={photo.full_url} target="_blank" rel="noopener noreferrer">
+                        <img
+                          src={photo.thumb_url}
+                          alt={photo.alt}
+                          width={photo.thumb_width}
+                          height={photo.thumb_height}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <span class="visually-hidden"> (opens full-size photo in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
+        )}
+      </section>
+    );
+  })
+}

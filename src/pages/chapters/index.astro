@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import { chapters } from '../../lib/chapters';
+---
+
+<BaseLayout
+  title="Chapters | GoPinas"
+  description="GoPinas chapters across the Philippines."
+  canonicalPath="/chapters/"
+>
+  <Hero variant="compact" />
+  <main class="container container-lg py-4 pb-5 flex-grow-1">
+    <h1 class="heading-rule fs-3 fw-bold mb-3">Chapters</h1>
+    <p class="mb-4">GoPinas chapters. Each chapter page lists its venue, clubs, and playmeets.</p>
+    {
+      chapters.length === 0 ? (
+        <p>No chapters listed yet.</p>
+      ) : (
+        <ul class="list-unstyled mb-0">
+          {chapters.map((chapter) => (
+            <li class="mb-4">
+              <a class="fw-semibold" href={`/chapters/${chapter.slug}/`}>
+                {chapter.name}
+              </a>
+              {chapter.venue && <span class="article-date small"> — {chapter.venue}</span>}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+</BaseLayout>
