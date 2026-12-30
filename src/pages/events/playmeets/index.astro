@@ -3,9 +3,9 @@ import BaseLayout from '../../../components/BaseLayout.astro';
 import Hero from '../../../components/Hero.astro';
 import PlaymeetList from '../../../components/PlaymeetList.astro';
 import { chapters } from '../../../lib/chapters';
-import { chapterSections, loadApprovedPlaymeets } from '../../../lib/playmeets';
+import { chapterSections, loadPlaymeets } from '../../../lib/playmeets';
 
-const playmeets = await loadApprovedPlaymeets();
+const playmeets = await loadPlaymeets();
 const sections = chapterSections(playmeets);
 ---
 

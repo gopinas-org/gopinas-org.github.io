@@ -2,7 +2,7 @@
 import BaseLayout from '../../../components/BaseLayout.astro';
 import Hero from '../../../components/Hero.astro';
 import { chapters, getChapter } from '../../../lib/chapters';
-import { loadApprovedPlaymeets, playmeetsForChapter } from '../../../lib/playmeets';
+import { loadPlaymeets, playmeetsForChapter } from '../../../lib/playmeets';
 
 export function getStaticPaths() {
   return chapters.map((chapter) => ({ params: { chapter: chapter.slug } }));
@@ -13,7 +13,7 @@ if (!chapter) {
   throw new Error(`Unknown chapter: ${Astro.params.chapter}`);
 }
 
-const playmeets = playmeetsForChapter(await loadApprovedPlaymeets(), chapter.slug);
+const playmeets = playmeetsForChapter(await loadPlaymeets(), chapter.slug);
 ---
 
 <BaseLayout
@@ -31,7 +31,27 @@ const playmeets = playmeetsForChapter(await loadApprovedPlaymeets(), chapter.slu
       <dt>Schedule</dt>
       <dd>{chapter.schedule ?? 'Not listed'}</dd>
       <dt>Contact</dt>
-      <dd>{chapter.contact ?? 'Not listed'}</dd>
+      <dd>
+        {
+          chapter.contact?.email || chapter.contact?.facebook ? (
+            <>
+              {chapter.contact.email && (
+                <a href={`mailto:${chapter.contact.email}`}>{chapter.contact.email}</a>
+              )}
+              {chapter.contact.email && chapter.contact.facebook && (
+                <span aria-hidden="true"> · </span>
+              )}
+              {chapter.contact.facebook && (
+                <a href={chapter.contact.facebook} rel="noopener noreferrer">
+                  GoPinas! on Facebook
+                </a>
+              )}
+            </>
+          ) : (
+            'Not listed'
+          )
+        }
+      </dd>
       {chapter.region && (
         <>
           <dt>Region</dt>

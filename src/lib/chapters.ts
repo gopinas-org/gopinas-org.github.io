@@ -9,13 +9,20 @@ const clubSchema = z.object({
   schedule: z.string().nullable(),
 });
 
+const contactSchema = z
+  .object({
+    email: z.string().email().nullable(),
+    facebook: z.string().url().nullable(),
+  })
+  .nullable();
+
 const chapterSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
   region: z.string().nullable(),
   venue: z.string().nullable(),
   schedule: z.string().nullable(),
-  contact: z.string().nullable(),
+  contact: contactSchema,
   clubs: z.array(clubSchema),
 });
 

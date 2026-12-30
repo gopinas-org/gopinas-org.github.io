@@ -3,7 +3,7 @@ type: playmeet
 chapter: bgc
 title: BGC Saturday Playmeet
 date: "2026-11-28"
-venue: BGC
+venue: "Commune Café"
 consent: approved
 photos:
   - slug: "01"

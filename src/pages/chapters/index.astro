@@ -21,9 +21,8 @@ import { chapters } from '../../lib/chapters';
           {chapters.map((chapter) => (
             <li class="mb-4">
               <a class="fw-semibold" href={`/chapters/${chapter.slug}/`}>
-                {chapter.name}
+                {chapter.region ? `${chapter.name} — ${chapter.region}` : chapter.name}
               </a>
-              {chapter.venue && <span class="article-date small"> — {chapter.venue}</span>}
             </li>
           ))}
         </ul>

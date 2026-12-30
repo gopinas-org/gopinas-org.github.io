@@ -3,7 +3,7 @@ import BaseLayout from '../../../components/BaseLayout.astro';
 import Hero from '../../../components/Hero.astro';
 import PlaymeetList from '../../../components/PlaymeetList.astro';
 import { chapters, getChapter } from '../../../lib/chapters';
-import { loadApprovedPlaymeets, playmeetsForChapter } from '../../../lib/playmeets';
+import { loadPlaymeets, playmeetsForChapter } from '../../../lib/playmeets';
 
 export function getStaticPaths() {
   return chapters.map((chapter) => ({ params: { chapter: chapter.slug } }));
@@ -14,7 +14,7 @@ if (!chapter) {
   throw new Error(`Unknown chapter: ${Astro.params.chapter}`);
 }
 
-const playmeets = playmeetsForChapter(await loadApprovedPlaymeets(), chapter.slug);
+const playmeets = playmeetsForChapter(await loadPlaymeets(), chapter.slug);
 ---
 
 <BaseLayout
