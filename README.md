@@ -29,6 +29,22 @@ Output is written to `dist/`. Preview it with:
 npm run preview
 ```
 
+## PR build check
+
+Every pull request runs the **PR build** check from [`.github/workflows/pr-build.yml`](.github/workflows/pr-build.yml). The job checks out the PR, installs Node 22 with an npm cache, runs `npm ci` and `npm run build`, then verifies that `dist/index.html` and `dist/CNAME` exist. The built site is uploaded as a GitHub Actions artifact named `pr-build-<PR number>` and kept for 7 days. The check does not deploy.
+
+Run the same build locally:
+
+```bash
+npm ci
+npm run build
+test -f dist/index.html && test -f dist/CNAME
+```
+
+Download the artifact from the pull request **Checks** tab, or from **Actions** → **PR build** → the run → **Artifacts**.
+
+**PR build** will be a required check on `main` (ruleset `16975933`), with branches required to be up to date before merging.
+
 ## Content
 
 - **News:** `src/content/news/*.md`
