@@ -45,6 +45,10 @@ Download the artifact from the pull request **Checks** tab, or from **Actions** 
 
 **PR build** will be a required check on `main` (ruleset `16975933`), with branches required to be up to date before merging.
 
+### Stacked pull requests
+
+Every pull request gets the **PR build** check, including stacked PRs that target another branch. Merge a stack bottom-up. After the lower PR merges, update each PR above it and wait for **PR build** to pass again before merging that PR.
+
 ## Content
 
 - **News:** `src/content/news/*.md`
