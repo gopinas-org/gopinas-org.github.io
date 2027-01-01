@@ -1,0 +1,124 @@
+---
+/**
+ * Reusable photo gallery + lightbox.
+ * Pass a list of photos (full src, size, alt, optional caption and thumbnail).
+ * Chapter, news, and event pages can reuse this component.
+ */
+export interface GalleryPhoto {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption?: string;
+  thumbSrc?: string;
+  thumbWidth?: number;
+  thumbHeight?: number;
+}
+
+interface Props {
+  galleryId: string;
+  photos: GalleryPhoto[];
+  /** When set, only this many thumbnails show until “Show all N photos”. */
+  previewCount?: number;
+  label?: string;
+}
+
+const { galleryId, photos, previewCount, label } = Astro.props;
+
+const previewLimit =
+  previewCount != null && previewCount > 0 && photos.length > previewCount
+    ? previewCount
+    : photos.length;
+const previewPhotos = photos.slice(0, previewLimit);
+const extraPhotos = photos.slice(previewLimit);
+const galleryLabel = label ?? 'Photo gallery';
+
+const galleryData = photos.map((photo) => ({
+  src: photo.src,
+  width: photo.width,
+  height: photo.height,
+  alt: photo.alt,
+  caption: photo.caption ?? '',
+  msrc: photo.thumbSrc ?? photo.src,
+}));
+
+function jsonForScript(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+---
+
+<div
+  class="photo-gallery"
+  data-photo-gallery
+  data-gallery-id={galleryId}
+  data-gallery-label={`${galleryLabel} viewer`}
+>
+  <script type="application/json" data-photo-gallery-data set:html={jsonForScript(galleryData)} />
+  <ul class="photo-gallery-grid playmeet-grid list-unstyled mb-0" aria-label={galleryLabel}>
+    {
+      previewPhotos.map((photo, index) => (
+        <li>
+          <a
+            class="photo-gallery-thumb playmeet-photo-link"
+            href={photo.src}
+            data-photo-index={index}
+          >
+            <img
+              src={photo.thumbSrc ?? photo.src}
+              alt={photo.alt}
+              width={photo.thumbWidth ?? photo.width}
+              height={photo.thumbHeight ?? photo.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="visually-hidden">
+              Open photo {index + 1} of {photos.length} in the gallery viewer
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    extraPhotos.length > 0 && (
+      <details class="photo-gallery-more playmeet-more mt-3">
+        <summary class="photo-gallery-more-summary playmeet-more-summary">
+          <span class="photo-gallery-more-closed playmeet-more-closed">
+            Show all {photos.length} photos
+          </span>
+          <span class="photo-gallery-more-open playmeet-more-open">Show fewer photos</span>
+        </summary>
+        <ul class="photo-gallery-grid playmeet-grid list-unstyled mt-3 mb-0" aria-label={`${galleryLabel}, more photos`}>
+          {extraPhotos.map((photo, extraIndex) => {
+            const index = previewLimit + extraIndex;
+            return (
+              <li>
+                <a
+                  class="photo-gallery-thumb playmeet-photo-link"
+                  href={photo.src}
+                  data-photo-index={index}
+                >
+                  <img
+                    src={photo.thumbSrc ?? photo.src}
+                    alt={photo.alt}
+                    width={photo.thumbWidth ?? photo.width}
+                    height={photo.thumbHeight ?? photo.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="visually-hidden">
+                    Open photo {index + 1} of {photos.length} in the gallery viewer
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+    )
+  }
+</div>
+
+<script>
+  import '../scripts/photo-gallery';
+</script>
