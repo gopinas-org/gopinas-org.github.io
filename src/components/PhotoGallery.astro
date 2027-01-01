@@ -1,0 +1,210 @@
+---
+/**
+ * Reusable photo gallery + lightbox.
+ * Pass a list of photos (full src, size, alt, optional caption and thumbnail).
+ * Chapter, news, and event pages can reuse this component.
+ */
+export interface GalleryPhoto {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption?: string;
+  thumbSrc?: string;
+  thumbWidth?: number;
+  thumbHeight?: number;
+}
+
+interface Props {
+  galleryId: string;
+  photos: GalleryPhoto[];
+  /** When set, only this many thumbnails show until “Show all N photos”. */
+  previewCount?: number;
+  label?: string;
+}
+
+const { galleryId, photos, previewCount, label } = Astro.props;
+
+const previewLimit =
+  previewCount != null && previewCount > 0 && photos.length > previewCount
+    ? previewCount
+    : photos.length;
+const previewPhotos = photos.slice(0, previewLimit);
+const extraPhotos = photos.slice(previewLimit);
+const galleryLabel = label ?? 'Photo gallery';
+
+const galleryData = photos.map((photo) => ({
+  src: photo.src,
+  width: photo.width,
+  height: photo.height,
+  alt: photo.alt,
+  caption: photo.caption ?? '',
+  msrc: photo.thumbSrc ?? photo.src,
+}));
+
+function jsonForScript(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+---
+
+<div
+  class="photo-gallery"
+  data-photo-gallery
+  data-gallery-id={galleryId}
+>
+  <script type="application/json" data-photo-gallery-data set:html={jsonForScript(galleryData)} />
+  <ul class="photo-gallery-grid playmeet-grid list-unstyled mb-0" aria-label={galleryLabel}>
+    {
+      previewPhotos.map((photo, index) => (
+        <li>
+          <a
+            class="photo-gallery-thumb playmeet-photo-link"
+            href={photo.src}
+            data-photo-index={index}
+          >
+            <img
+              src={photo.thumbSrc ?? photo.src}
+              alt={photo.alt}
+              width={photo.thumbWidth ?? photo.width}
+              height={photo.thumbHeight ?? photo.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="visually-hidden">
+              Open photo {index + 1} of {photos.length} in the gallery viewer
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    extraPhotos.length > 0 && (
+      <details class="photo-gallery-more playmeet-more mt-3">
+        <summary class="photo-gallery-more-summary playmeet-more-summary">
+          <span class="photo-gallery-more-closed playmeet-more-closed">
+            Show all {photos.length} photos
+          </span>
+          <span class="photo-gallery-more-open playmeet-more-open">Show fewer photos</span>
+        </summary>
+        <ul class="photo-gallery-grid playmeet-grid list-unstyled mt-3 mb-0" aria-label={`${galleryLabel}, more photos`}>
+          {extraPhotos.map((photo, extraIndex) => {
+            const index = previewLimit + extraIndex;
+            return (
+              <li>
+                <a
+                  class="photo-gallery-thumb playmeet-photo-link"
+                  href={photo.src}
+                  data-photo-index={index}
+                >
+                  <img
+                    src={photo.thumbSrc ?? photo.src}
+                    alt={photo.alt}
+                    width={photo.thumbWidth ?? photo.width}
+                    height={photo.thumbHeight ?? photo.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="visually-hidden">
+                    Open photo {index + 1} of {photos.length} in the gallery viewer
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+    )
+  }
+</div>
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import 'photoswipe/style.css';
+
+  type GallerySlide = {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+    msrc: string;
+  };
+
+  type LightboxWithPswp = PhotoSwipeLightbox & {
+    pswp?: {
+      ui: { registerElement: (data: Record<string, unknown>) => void };
+      currSlide?: { data: { caption?: string } };
+      on: (event: string, callback: () => void) => void;
+    };
+  };
+
+  function isModifiedClick(event: MouseEvent): boolean {
+    return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+  }
+
+  function initPhotoGalleries(): void {
+    const roots = document.querySelectorAll<HTMLElement>('[data-photo-gallery]');
+    roots.forEach((root) => {
+      if (root.dataset.galleryReady === 'true') return;
+      const dataEl = root.querySelector('[data-photo-gallery-data]');
+      if (!dataEl?.textContent) return;
+
+      let slides: GallerySlide[];
+      try {
+        slides = JSON.parse(dataEl.textContent) as GallerySlide[];
+      } catch {
+        return;
+      }
+      if (!Array.isArray(slides) || slides.length === 0) return;
+
+      const lightbox = new PhotoSwipeLightbox({
+        dataSource: slides,
+        pswpModule: () => import('photoswipe'),
+        loop: false,
+        bgOpacity: 0.92,
+        showHideAnimationType: 'fade',
+        padding: { top: 56, bottom: 72, left: 12, right: 12 },
+        closeTitle: 'Close photo viewer',
+        arrowPrevTitle: 'Previous photo',
+        arrowNextTitle: 'Next photo',
+        zoomTitle: 'Zoom photo',
+      }) as LightboxWithPswp;
+
+      lightbox.on('uiRegister', () => {
+        const pswp = lightbox.pswp;
+        if (!pswp) return;
+        pswp.ui.registerElement({
+          name: 'photo-gallery-caption',
+          order: 9,
+          isButton: false,
+          appendTo: 'root',
+          html: '',
+          onInit: (el: HTMLElement, instance: LightboxWithPswp['pswp']) => {
+            if (!instance) return;
+            instance.on('change', () => {
+              el.textContent = instance.currSlide?.data.caption ?? '';
+            });
+          },
+        });
+      });
+
+      lightbox.init();
+      root.dataset.galleryReady = 'true';
+
+      root.addEventListener('click', (event) => {
+        if (!(event instanceof MouseEvent) || isModifiedClick(event)) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const link = target.closest<HTMLAnchorElement>('a[data-photo-index]');
+        if (!link || !root.contains(link)) return;
+        const index = Number(link.dataset.photoIndex);
+        if (!Number.isInteger(index) || index < 0 || index >= slides.length) return;
+        event.preventDefault();
+        lightbox.loadAndOpen(index);
+      });
+    });
+  }
+
+  initPhotoGalleries();
+</script>
