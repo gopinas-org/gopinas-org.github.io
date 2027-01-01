@@ -32,6 +32,7 @@
 }
 html {
   scroll-padding-top: 5rem;
+  scrollbar-gutter: stable;
 }
 body {
   font-family: "Segoe UI", system-ui, sans-serif;
@@ -590,6 +591,9 @@ main .article-date time {
 .pswp__button:focus-visible {
   outline: 2px solid #fab51a;
   outline-offset: 2px;
+}
+.pswp--touch .pswp__button--arrow {
+  visibility: visible;
 }
 .flickr-embed .flickr-embed-ratio {
   max-width: 100%;
