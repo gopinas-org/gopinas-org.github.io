@@ -25,10 +25,10 @@ photos:
   - slug: "04"
     full_key: "events/2026-11-28-bgc-playmeet/2026-11-28-bgc-playmeet-03-c84eb7ac-full.webp"
     thumb_key: "events/2026-11-28-bgc-playmeet/2026-11-28-bgc-playmeet-03-c84eb7ac-thumb.webp"
-    width: 1536
-    height: 2048
-    thumb_width: 360
-    thumb_height: 480
+    width: 2048
+    height: 1536
+    thumb_width: 480
+    thumb_height: 360
     alt: BGC Saturday Playmeet on 2026-11-28, photo 4
   - slug: "05"
     full_key: "events/2026-11-28-bgc-playmeet/2026-11-28-bgc-playmeet-04-221e7225-full.webp"
