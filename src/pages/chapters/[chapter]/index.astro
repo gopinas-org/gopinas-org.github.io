@@ -84,5 +84,8 @@ const playmeets = playmeetsForChapter(await loadPlaymeets(), chapter.slug);
             : `${playmeets.length} past playmeets`}
       </a>
     </p>
+    <p>
+      <a href={`/chapters/${chapter.slug}/news/`}>{chapter.name} News</a>
+    </p>
   </main>
 </BaseLayout>

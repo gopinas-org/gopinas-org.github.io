@@ -2,12 +2,13 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 import CdnImage from '../../components/CdnImage.astro';
 import Hero from '../../components/Hero.astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import { formatDate } from '../../lib/formatDate';
 import { optimizeImageUrl } from '../../lib/cdnImageUrl';
+import { loadNews } from '../../lib/news';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('news');
+  const posts = await loadNews();
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { assertEventScope } from './lib/chapters';
+import { assertEventScope, assertNewsScope } from './lib/chapters';
 
 function assertArchivePublishedFields(): void {
   const dir = join(process.cwd(), 'src/content/events');
@@ -24,6 +24,31 @@ function assertArchivePublishedFields(): void {
 
 assertArchivePublishedFields();
 
+function newsFrontmatter(text: string): string {
+  if (!text.startsWith('---')) return '';
+  const end = text.indexOf('\n---', 3);
+  return end === -1 ? text : text.slice(0, end);
+}
+
+function frontmatterValue(text: string, field: string): string | undefined {
+  const match = newsFrontmatter(text).match(new RegExp(`^${field}:\\s*(.*)$`, 'm'));
+  if (!match) return undefined;
+  const raw = match[1].trim();
+  if (!raw || raw === 'null' || raw === '~') return undefined;
+  return raw.replace(/^['"]|['"]$/g, '');
+}
+
+function assertNewsChapterFields(): void {
+  const dir = join(process.cwd(), 'src/content/news');
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith('.md')) continue;
+    const text = readFileSync(join(dir, name), 'utf8');
+    assertNewsScope(name, frontmatterValue(text, 'chapter'), frontmatterValue(text, 'club'));
+  }
+}
+
+assertNewsChapterFields();
+
 const flickrAlbumSchema = z.object({
   href: z.string().url(),
   preview_src: z.string().url(),
@@ -34,14 +59,17 @@ const flickrAlbumSchema = z.object({
 
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    excerpt: z.string().optional(),
-    image: z.string().optional(),
-    image_alt: z.string().optional(),
-    flickr_album: flickrAlbumSchema.optional(),
-  }),
+  schema: z
+    .object({
+      title: z.string(),
+      date: z.coerce.date(),
+      excerpt: z.string().optional(),
+      image: z.string().optional(),
+      image_alt: z.string().optional(),
+      flickr_album: flickrAlbumSchema.optional(),
+      chapter: z.string().regex(/^[a-z0-9-]+$/).optional(),
+      club: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    }),
 });
 
 const articles = defineCollection({

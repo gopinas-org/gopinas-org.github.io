@@ -1,6 +1,7 @@
 ---
 title: 'Establishment of the GoPinas! BGC Chapter — 2026-02-07'
 date: 2026-02-07
+chapter: bgc
 excerpt: 'The GoPinas! BGC Chapter was established with our first playmeet at Commune Cafe, where newcomers and regulars shared boards, ideas, and good games.'
 image: 'https://live.staticflickr.com/65535/55163817775_e3a9e73884_h.jpg'
 image_alt: 'GoPinas BGC playmeet at Commune Cafe with players around Go boards'

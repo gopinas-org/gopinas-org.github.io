@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../../components/BaseLayout.astro';
+import Hero from '../../../components/Hero.astro';
+import NewsList from '../../../components/NewsList.astro';
+import { chapters, getChapter } from '../../../lib/chapters';
+import { loadNews, newsForChapter } from '../../../lib/news';
+
+export function getStaticPaths() {
+  return chapters.map((chapter) => ({ params: { chapter: chapter.slug } }));
+}
+
+const chapter = getChapter(Astro.params.chapter ?? '');
+if (!chapter) {
+  throw new Error(`Unknown chapter: ${Astro.params.chapter}`);
+}
+
+const posts = newsForChapter(await loadNews(), chapter.slug);
+---
+
+<BaseLayout
+  title={`${chapter.name} News | GoPinas`}
+  description={`${chapter.name} chapter news from Go Federation of the Philippines.`}
+  canonicalPath={`/chapters/${chapter.slug}/news/`}
+>
+  <Hero variant="compact" />
+  <main class="container container-lg py-4 pb-5 flex-grow-1">
+    <p class="mb-2">
+      <a href={`/chapters/${chapter.slug}/`}>{chapter.name}</a>
+    </p>
+    <h1 class="heading-rule fs-3 fw-bold mb-3">{chapter.name} News</h1>
+    {
+      chapter.clubs.length > 0 && (
+        <p class="news-filters mb-4">
+          <a href={`/chapters/${chapter.slug}/news/`} data-club-filter="">All Clubs</a>
+          {chapter.clubs.map((club) => (
+            <>
+              <span aria-hidden="true"> · </span>
+              <a href={`/chapters/${chapter.slug}/news/?club=${club.slug}`} data-club-filter={club.slug}>{club.name}</a>
+            </>
+          ))}
+        </p>
+      )
+    }
+    {
+      posts.length === 0 ? (
+        <p data-news-list>No news posts yet.</p>
+      ) : (
+        <div data-news-list>
+          <NewsList posts={posts} />
+        </div>
+      )
+    }
+    <p class="news-filter-empty" data-club-filter-empty hidden>No news posts match that club.</p>
+  </main>
+</BaseLayout>
+
+<script>
+  function applyClubFilter() {
+    const club = new URLSearchParams(window.location.search).get('club');
+    const entries = document.querySelectorAll<HTMLElement>('[data-club]');
+    const list = document.querySelector<HTMLElement>('[data-news-list]');
+    const empty = document.querySelector<HTMLElement>('[data-club-filter-empty]');
+    const filters = document.querySelectorAll<HTMLAnchorElement>('[data-club-filter]');
+
+    filters.forEach((link) => {
+      const value = link.dataset.clubFilter ?? '';
+      if ((club ?? '') === value) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    if (!club) {
+      entries.forEach((entry) => {
+        entry.hidden = false;
+      });
+      if (list) list.hidden = false;
+      if (empty) empty.hidden = true;
+      return;
+    }
+
+    let visible = 0;
+    entries.forEach((entry) => {
+      const match = entry.dataset.club === club;
+      entry.hidden = !match;
+      if (match) visible += 1;
+    });
+    if (list) list.hidden = visible === 0;
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  applyClubFilter();
+  window.addEventListener('popstate', applyClubFilter);
+  window.addEventListener('pageshow', applyClubFilter);
+</script>

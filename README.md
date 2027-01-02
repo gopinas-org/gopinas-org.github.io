@@ -31,10 +31,12 @@ npm run preview
 
 ## Content
 
-- **News:** `src/content/news/*.md`
+- **News:** `src/content/news/*.md`. New posts use `src/content/news/<YYYY-MM-DD>-<slug>.md`; the filename without `.md` is the news id and the page URL `/news/<news-id>/`. Optional `chapter` and `club` fields tag a post to a chapter or club from [`src/data/chapters.json`](src/data/chapters.json). Federation-wide news omits `chapter` and appears only on `/news/`. Chapter news, including that chapter’s clubs, also appears on `/chapters/<chapter>/news/`.
 - **Articles:** `src/content/articles/*.md`
 - **Events:** `src/content/events/*.md`
 - **Playmeet and other archive events:** `src/content/events/<YYYY-MM-DD>-<scope>-<type>.md`
+
+News posts fail the build and name the file if they use an unknown chapter or club, a club that belongs to another chapter, or a club without a chapter.
 
 Archive events require `published: true` or `published: false`. There is no default. The build fails and names the file if `published` is missing or is not a boolean. Only `published: true` items render, including their photos. New entries default to unpublished: see [`src/content/events/_template.md.example`](src/content/events/_template.md.example). The GO-51 publish script must write `published: false`.
 

@@ -595,6 +595,9 @@ main .article-date time {
 .pswp--touch .pswp__button--arrow {
   visibility: visible;
 }
+.news-filters a[aria-current='page'] {
+  font-weight: 600;
+}
 .flickr-embed .flickr-embed-ratio {
   max-width: 100%;
   overflow: hidden;

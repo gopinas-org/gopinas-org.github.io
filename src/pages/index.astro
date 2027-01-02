@@ -6,8 +6,9 @@ import ArticleShowcase from '../components/ArticleShowcase.astro';
 import { getCollection } from 'astro:content';
 import { formatDate, toYmdLocal } from '../lib/formatDate';
 import { loadListingEvents } from '../lib/playmeets';
+import { loadNews } from '../lib/news';
 
-const allNews = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const allNews = await loadNews();
 const newsList = allNews.slice(0, 10);
 
 const allEvents = (await loadListingEvents()).sort(

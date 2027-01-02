@@ -19,7 +19,7 @@ Canonical content paths:
 | Collection | Path | URL |
 | --- | --- | --- |
 | Events (required) | `src/content/events/<slug>.md` | `/events/<slug>/` |
-| News (optional companion) | `src/content/news/<slug>.md` | `/news/<slug>/` |
+| News (optional companion) | `src/content/news/<YYYY-MM-DD>-<slug>.md` | `/news/<YYYY-MM-DD>-<slug>/` |
 
 Schema: `src/content.config.ts` · voice: match existing `src/content/events/` and
 `src/content/news/` posts (warm, welcoming, community-first; **bold** venues /
@@ -121,8 +121,8 @@ https://calendar.google.com/calendar/render?action=TEMPLATE&text=...&dates=YYYYM
 
 ### 5. Optional news companion
 
-Add `src/content/news/<slug>.md` when the ask is a public announcement (homepage
-News + RSS). Link to the event page. Reuse the same nailed Maps URL.
+Add `src/content/news/<YYYY-MM-DD>-<slug>.md` when the ask is a public announcement (homepage
+News + RSS). Link to the event page. Reuse the same nailed Maps URL. Tag `chapter` (and `club` when known) for chapter news; omit both for federation-wide posts.
 
 ### 6. Ship
 
