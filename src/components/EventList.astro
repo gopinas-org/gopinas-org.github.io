@@ -1,0 +1,98 @@
+---
+import PhotoGallery from './PhotoGallery.astro';
+import { findClub } from '../lib/chapters';
+import {
+  EVENT_TYPE_LABELS,
+  PLAYMEET_PREVIEW_COUNT,
+  chapterName,
+  formatPlaymeetDate,
+  photoCountLabel,
+  type SiteEvent,
+} from '../lib/playmeets';
+
+interface Props {
+  events: SiteEvent[];
+}
+
+const { events } = Astro.props;
+---
+
+{
+  events.map((event) => {
+    const headingId = `event-${event.id}`;
+    const dateLabel = formatPlaymeetDate(event.date);
+    const caption = `${dateLabel} · ${event.venue}`;
+    const clubName = event.club ? findClub(event.club)?.club.name ?? event.club : null;
+    const showPhotos = event.published && event.photos.length > 0;
+    return (
+      <section
+        class="playmeet-entry mb-5"
+        aria-labelledby={headingId}
+        data-event-entry
+        data-event-id={event.id}
+        data-type={event.type}
+        data-chapter={event.chapter ?? 'gopinas'}
+        data-club={event.club ?? ''}
+      >
+        <h3 id={headingId} class="fs-4 fw-bold mb-1">
+          {event.title}
+        </h3>
+        <p class="playmeet-meta small mb-3">
+          <span>{EVENT_TYPE_LABELS[event.type]}</span>
+          <span class="playmeet-meta-sep" aria-hidden="true">
+            {' '}
+            ·{' '}
+          </span>
+          <span>{dateLabel}</span>
+          <span class="playmeet-meta-sep" aria-hidden="true">
+            {' '}
+            ·{' '}
+          </span>
+          <span>{event.venue}</span>
+          <span class="playmeet-meta-sep" aria-hidden="true">
+            {' '}
+            ·{' '}
+          </span>
+          <span>{chapterName(event.chapter)}</span>
+          {clubName && (
+            <>
+              <span class="playmeet-meta-sep" aria-hidden="true">
+                {' '}
+                ·{' '}
+              </span>
+              <span>{clubName}</span>
+            </>
+          )}
+          {event.published && (
+            <>
+              <span class="playmeet-meta-sep" aria-hidden="true">
+                {' '}
+                ·{' '}
+              </span>
+              <span>{photoCountLabel(event.photos.length)}</span>
+            </>
+          )}
+        </p>
+        {showPhotos ? (
+          <PhotoGallery
+            galleryId={event.id}
+            previewCount={PLAYMEET_PREVIEW_COUNT}
+            label={`${event.title} photos`}
+            photos={event.photos.map((photo) => ({
+              src: photo.full_url,
+              width: photo.width,
+              height: photo.height,
+              alt: photo.alt,
+              caption,
+              thumbSrc: photo.thumb_url,
+              thumbWidth: photo.thumb_width,
+              thumbHeight: photo.thumb_height,
+            }))}
+          />
+        ) : event.published ? (
+          <p class="mb-0">No photos from this event yet.</p>
+        ) : null}
+      </section>
+    );
+  })
+}

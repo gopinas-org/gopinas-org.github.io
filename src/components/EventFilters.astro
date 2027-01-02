@@ -1,0 +1,156 @@
+---
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  basePath: string;
+  types?: FilterOption[];
+  clubs?: FilterOption[];
+  chapters?: FilterOption[];
+  showClubFilter?: boolean;
+}
+
+const { basePath, types = [], clubs = [], chapters = [], showClubFilter = false } = Astro.props;
+---
+
+<div class="event-filters mb-4" data-event-filters data-base-path={basePath}>
+  {
+    types.length > 0 && (
+      <p class="playmeet-filters mb-2">
+        <a href={basePath} data-filter-link data-filter-key="type" data-filter-value="">
+          All types
+        </a>
+        {types.map((type) => (
+          <>
+            <span aria-hidden="true"> · </span>
+            <a
+              href={`${basePath}?type=${type.value}`}
+              data-filter-link
+              data-filter-key="type"
+              data-filter-value={type.value}
+            >
+              {type.label}
+            </a>
+          </>
+        ))}
+      </p>
+    )
+  }
+  {
+    (showClubFilter || clubs.length > 0) && (
+      <p class="playmeet-filters mb-2">
+        <a href={basePath} data-filter-link data-filter-key="club" data-filter-value="">
+          All clubs
+        </a>
+        {clubs.map((club) => (
+          <>
+            <span aria-hidden="true"> · </span>
+            <a
+              href={`${basePath}?club=${club.value}`}
+              data-filter-link
+              data-filter-key="club"
+              data-filter-value={club.value}
+            >
+              {club.label}
+            </a>
+          </>
+        ))}
+      </p>
+    )
+  }
+  {
+    chapters.length > 0 && (
+      <p class="playmeet-filters mb-0">
+        <a href={basePath} data-filter-link data-filter-key="chapter" data-filter-value="">
+          All chapters
+        </a>
+        {chapters.map((chapter) => (
+          <>
+            <span aria-hidden="true"> · </span>
+            <a
+              href={`${basePath}?chapter=${chapter.value}`}
+              data-filter-link
+              data-filter-key="chapter"
+              data-filter-value={chapter.value}
+            >
+              {chapter.label}
+            </a>
+          </>
+        ))}
+      </p>
+    )
+  }
+</div>
+
+<script>
+  function currentFilters(): URLSearchParams {
+    return new URLSearchParams(window.location.search);
+  }
+
+  function hrefFor(basePath: string, updates: Record<string, string>): string {
+    const params = currentFilters();
+    for (const [key, value] of Object.entries(updates)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    const query = params.toString();
+    return query ? `${basePath}?${query}` : basePath;
+  }
+
+  function applyEventFilters(): void {
+    const params = currentFilters();
+    const type = params.get('type');
+    const club = params.get('club');
+    const chapter = params.get('chapter');
+    const filtersActive = Boolean(type || club || chapter);
+    const entries = document.querySelectorAll<HTMLElement>('[data-event-entry]');
+    const seen = new Set<string>();
+    let visible = 0;
+
+    entries.forEach((entry) => {
+      const id = entry.dataset.eventId ?? '';
+      const duplicate = Boolean(id) && seen.has(id);
+      if (id) seen.add(id);
+      const match =
+        !duplicate &&
+        (!type || entry.dataset.type === type) &&
+        (!club || entry.dataset.club === club) &&
+        (!chapter || entry.dataset.chapter === chapter);
+      entry.hidden = !match;
+      if (match) visible += 1;
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-chapter-section]').forEach((section) => {
+      const sectionEvents = section.querySelectorAll<HTMLElement>('[data-event-entry]');
+      const anyVisible = Array.from(sectionEvents).some((entry) => !entry.hidden);
+      const chapterMatch = !chapter || section.dataset.chapterSection === chapter;
+      section.hidden = !chapterMatch || (sectionEvents.length > 0 && !anyVisible);
+    });
+
+    const listing = document.querySelector<HTMLElement>('[data-listing-events]');
+    if (listing) listing.hidden = filtersActive;
+
+    const empty = document.querySelector<HTMLElement>('[data-event-filter-empty]');
+    if (empty) empty.hidden = !(filtersActive && visible === 0);
+
+    const unfilteredEmpty = document.querySelector<HTMLElement>('[data-event-list-empty]');
+    if (unfilteredEmpty) unfilteredEmpty.hidden = filtersActive || entries.length > 0;
+
+    const root = document.querySelector<HTMLElement>('[data-event-filters]');
+    const basePath = root?.dataset.basePath ?? window.location.pathname;
+    document.querySelectorAll<HTMLAnchorElement>('[data-filter-link]').forEach((link) => {
+      const key = link.dataset.filterKey;
+      const value = link.dataset.filterValue ?? '';
+      if (!key) return;
+      link.href = hrefFor(basePath, { [key]: value });
+      const current = params.get(key) ?? '';
+      if (current === value) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  applyEventFilters();
+  window.addEventListener('popstate', applyEventFilters);
+</script>

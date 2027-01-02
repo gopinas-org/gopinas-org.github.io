@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../../components/BaseLayout.astro';
+import EventList from '../../../components/EventList.astro';
+import Hero from '../../../components/Hero.astro';
+import { chapters } from '../../../lib/chapters';
+import { eventChapterSections, eventsOfType, loadPublishedEvents } from '../../../lib/playmeets';
+
+const workshops = eventsOfType(await loadPublishedEvents(), 'workshop');
+const sections = eventChapterSections(workshops);
+---
+
+<BaseLayout
+  title="Workshops | GoPinas"
+  description="Workshops from Go Federation of the Philippines, with dates, venues, and photos."
+  canonicalPath="/events/workshops/"
+>
+  <Hero variant="compact" />
+  <main class="container container-lg py-4 pb-5 flex-grow-1">
+    <h1 class="heading-rule fs-3 fw-bold mb-3">Workshops</h1>
+    <p class="mb-3">
+      Past and listed workshops, newest first.
+      <a href="/events/">All events</a>
+      ·
+      <a href="/chapters/">Chapters</a>
+    </p>
+    {
+      chapters.length > 0 && (
+        <p class="playmeet-filters mb-4">
+          <a href="/events/workshops/">All chapters</a>
+          {chapters.map((chapter) => (
+            <>
+              <span aria-hidden="true"> · </span>
+              <a href={`/events/workshops/?chapter=${chapter.slug}`}>{chapter.name}</a>
+            </>
+          ))}
+        </p>
+      )
+    }
+    <p class="playmeet-filter-status visually-hidden" data-playmeet-filter-status></p>
+    {
+      workshops.length === 0 ? (
+        <p>No workshops listed yet.</p>
+      ) : (
+        sections.map((section) => (
+          <section
+            class="playmeet-club mb-5"
+            id={section.slug}
+            data-chapter-section={section.slug}
+            aria-labelledby={`${section.slug}-heading`}
+          >
+            <h2 id={`${section.slug}-heading`} class="fs-3 fw-bold mb-3">
+              {section.slug === 'gopinas' ? section.name : <a href={`/chapters/${section.slug}/`}>{section.name}</a>}
+            </h2>
+            {section.events.length === 0 ? (
+              <p>No workshops listed yet.</p>
+            ) : (
+              <EventList events={section.events} />
+            )}
+          </section>
+        ))
+      )
+    }
+    <p class="playmeet-filter-empty" data-playmeet-filter-empty hidden>No workshops match that chapter.</p>
+  </main>
+</BaseLayout>
+
+<script>
+  const chapter = new URLSearchParams(window.location.search).get('chapter');
+  if (chapter) {
+    const sections = document.querySelectorAll<HTMLElement>('[data-chapter-section]');
+    let visible = 0;
+    sections.forEach((section) => {
+      const match = section.dataset.chapterSection === chapter;
+      section.hidden = !match;
+      if (match) visible += 1;
+    });
+    const empty = document.querySelector<HTMLElement>('[data-playmeet-filter-empty]');
+    if (empty) empty.hidden = visible > 0;
+    const status = document.querySelector('[data-playmeet-filter-status]');
+    if (status) status.textContent = visible > 0 ? `Showing ${chapter} workshops` : 'No workshops match that chapter.';
+  }
+</script>

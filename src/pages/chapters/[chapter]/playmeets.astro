@@ -1,9 +1,5 @@
 ---
-import BaseLayout from '../../../components/BaseLayout.astro';
-import Hero from '../../../components/Hero.astro';
-import PlaymeetList from '../../../components/PlaymeetList.astro';
 import { chapters, getChapter } from '../../../lib/chapters';
-import { loadPlaymeets, playmeetsForChapter } from '../../../lib/playmeets';
 
 export function getStaticPaths() {
   return chapters.map((chapter) => ({ params: { chapter: chapter.slug } }));
@@ -14,55 +10,5 @@ if (!chapter) {
   throw new Error(`Unknown chapter: ${Astro.params.chapter}`);
 }
 
-const playmeets = playmeetsForChapter(await loadPlaymeets(), chapter.slug);
+return Astro.redirect(`/chapters/${chapter.slug}/events/?type=playmeet`, 301);
 ---
-
-<BaseLayout
-  title={`${chapter.name} playmeets | GoPinas`}
-  description={`Past ${chapter.name} playmeets from Go Federation of the Philippines.`}
-  canonicalPath="/events/playmeets/"
->
-  <Hero variant="compact" />
-  <main class="container container-lg py-4 pb-5 flex-grow-1">
-    <p class="mb-2">
-      <a href={`/chapters/${chapter.slug}/`}>{chapter.name}</a>
-    </p>
-    <h1 class="heading-rule fs-3 fw-bold mb-3">{chapter.name} playmeets</h1>
-    {
-      chapter.clubs.length > 0 && (
-        <p class="playmeet-filters mb-4">
-          <a href={`/chapters/${chapter.slug}/playmeets/`}>All clubs</a>
-          {chapter.clubs.map((club) => (
-            <>
-              <span aria-hidden="true"> · </span>
-              <a href={`/chapters/${chapter.slug}/playmeets/?club=${club.slug}`}>{club.name}</a>
-            </>
-          ))}
-        </p>
-      )
-    }
-    {
-      playmeets.length === 0 ? (
-        <p>Photos coming soon.</p>
-      ) : (
-        <PlaymeetList playmeets={playmeets} />
-      )
-    }
-    <p class="playmeet-filter-empty" data-club-filter-empty hidden>No playmeets match that club.</p>
-  </main>
-</BaseLayout>
-
-<script>
-  const club = new URLSearchParams(window.location.search).get('club');
-  if (club) {
-    const entries = document.querySelectorAll<HTMLElement>('[data-club]');
-    let visible = 0;
-    entries.forEach((entry) => {
-      const match = entry.dataset.club === club;
-      entry.hidden = !match;
-      if (match) visible += 1;
-    });
-    const empty = document.querySelector<HTMLElement>('[data-club-filter-empty]');
-    if (empty) empty.hidden = visible > 0;
-  }
-</script>

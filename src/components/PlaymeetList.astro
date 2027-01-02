@@ -23,6 +23,9 @@ const { playmeets } = Astro.props;
       <section
         class="playmeet-entry mb-5"
         aria-labelledby={headingId}
+        data-event-entry
+        data-event-id={playmeet.id}
+        data-type={playmeet.type}
         data-chapter={playmeet.chapter ?? 'gopinas'}
         data-club={playmeet.club ?? ''}
       >
@@ -37,7 +40,7 @@ const { playmeets } = Astro.props;
           </span>
           <span>{photoCountLabel(playmeet.photos.length)}</span>
         </p>
-        {playmeet.photos.length === 0 ? (
+        {!playmeet.published ? null : playmeet.photos.length === 0 ? (
           <p class="mb-0">No photos from this playmeet yet.</p>
         ) : (
           <PhotoGallery
