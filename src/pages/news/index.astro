@@ -1,11 +1,10 @@
 ---
 import BaseLayout from '../../components/BaseLayout.astro';
-import CdnImage from '../../components/CdnImage.astro';
 import Hero from '../../components/Hero.astro';
-import { getCollection } from 'astro:content';
-import { formatDate } from '../../lib/formatDate';
+import NewsList from '../../components/NewsList.astro';
+import { loadNews } from '../../lib/news';
 
-const sorted = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const sorted = await loadNews();
 ---
 
 <BaseLayout
@@ -20,51 +19,7 @@ const sorted = (await getCollection('news')).sort((a, b) => b.data.date.valueOf(
       sorted.length === 0 ? (
         <p>No news posts yet.</p>
       ) : (
-        <ul class="list-unstyled mb-0">
-          {sorted.map((n) => (
-            <li class="mb-4">
-              {n.data.image ? (
-                <a
-                  class="home-entry-link d-flex gap-4 align-items-start text-reset text-decoration-none"
-                  href={`/news/${n.id}/`}
-                >
-                  <div class="home-entry-thumb-wrap rounded">
-                    <CdnImage
-                      class="home-entry-thumb"
-                      src={n.data.image}
-                      alt=""
-                      width={420}
-                      height={280}
-                    />
-                  </div>
-                  <span class="d-block min-w-0 flex-grow-1">
-                    <span class="article-entry-meta">
-                      <span class="home-entry-link-title d-inline fw-semibold">{n.data.title}</span>
-                      <span class="article-date small">
-                        <span class="article-meta-sep" aria-hidden="true">— </span>
-                        {formatDate(n.data.date)}
-                      </span>
-                    </span>
-                    {n.data.excerpt && <p class="mb-0 mt-2 text-body small">{n.data.excerpt}</p>}
-                  </span>
-                </a>
-              ) : (
-                <>
-                  <span class="article-entry-meta">
-                    <a class="home-entry-link-title fw-semibold" href={`/news/${n.id}/`}>
-                      {n.data.title}
-                    </a>
-                    <span class="article-date small">
-                      <span class="article-meta-sep" aria-hidden="true">— </span>
-                      {formatDate(n.data.date)}
-                    </span>
-                  </span>
-                  {n.data.excerpt && <p class="mb-0 mt-1">{n.data.excerpt}</p>}
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+        <NewsList posts={sorted} />
       )
     }
   </main>

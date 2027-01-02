@@ -1,6 +1,7 @@
 ---
 title: 'Announcement: No BGC Playmeet on April 4 and April 11, 2026'
 date: 2026-03-30
+chapter: bgc
 excerpt: 'There will be no GoPinas BGC playmeet on Holy Saturday, April 4, and Saturday, April 11, 2026.'
 ---
 

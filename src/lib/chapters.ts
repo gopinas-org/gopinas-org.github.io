@@ -84,3 +84,23 @@ export function assertEventScope(eventId: string, chapter?: string, club?: strin
     );
   }
 }
+
+export function assertNewsScope(newsFile: string, chapter?: string, club?: string): void {
+  const file = newsFile.endsWith('.md') ? newsFile : `${newsFile}.md`;
+  if (chapter && !getChapter(chapter)) {
+    throw new Error(`News file ${file} names unknown chapter "${chapter}"`);
+  }
+  if (!club) return;
+  const found = findClub(club);
+  if (!found) {
+    throw new Error(`News file ${file} names unknown club "${club}"`);
+  }
+  if (!chapter) {
+    throw new Error(`News file ${file} names club "${club}" without a chapter`);
+  }
+  if (found.chapter.slug !== chapter) {
+    throw new Error(
+      `News file ${file} names club "${club}", which belongs to chapter "${found.chapter.slug}", not "${chapter}"`,
+    );
+  }
+}

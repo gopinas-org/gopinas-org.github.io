@@ -1,9 +1,9 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { loadNews } from '../lib/news';
 
 export const GET: APIRoute = async (context) => {
-  const news = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const news = await loadNews();
   const site = context.site?.href ?? 'https://gopinas.org/';
   return rss({
     title: 'GoPinas News',
