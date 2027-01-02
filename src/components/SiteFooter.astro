@@ -1,4 +1,6 @@
 ---
+import SocialIcon from './SocialIcon.astro';
+
 interface Props {
   pathname: string;
 }
@@ -7,6 +9,80 @@ const { pathname } = Astro.props;
 const p = pathname.replace(/\/$/, '') || '/';
 const isPressKit = p === '/press-kit';
 const year = new Date().getFullYear();
+
+const socialLinks = [
+  {
+    href: 'https://www.facebook.com/gofedph',
+    label: 'Facebook Page',
+    ariaLabel: 'GoPinas! Facebook Page',
+    icon: 'facebook',
+  },
+  {
+    href: 'https://www.facebook.com/groups/gopinas.org/',
+    label: 'Facebook Group',
+    ariaLabel: 'GoPinas! Facebook Group',
+    icon: 'facebook',
+  },
+  {
+    href: 'https://www.instagram.com/gofed.ph/',
+    label: 'Instagram',
+    ariaLabel: 'GoPinas! on Instagram',
+    icon: 'instagram',
+  },
+  {
+    href: 'https://www.threads.com/@gofed.ph',
+    label: 'Threads',
+    ariaLabel: 'GoPinas! on Threads',
+    icon: 'threads',
+  },
+  {
+    href: 'https://www.tiktok.com/@gopinas.org',
+    label: 'TikTok',
+    ariaLabel: 'GoPinas! on TikTok',
+    icon: 'tiktok',
+  },
+  {
+    href: 'https://x.com/gofedph',
+    label: 'X',
+    ariaLabel: 'GoPinas! on X',
+    icon: 'x',
+  },
+  {
+    href: 'https://discord.gg/qhy2HzUvn2',
+    label: 'Discord',
+    ariaLabel: 'GoPinas! on Discord',
+    icon: 'discord',
+  },
+] as const;
+
+const playLinks: {
+  href: string;
+  label: string;
+  ariaLabel: string;
+  note?: string;
+}[] = [
+  {
+    href: 'https://baduk.club/club/gofedph',
+    label: 'Baduk Club',
+    ariaLabel: 'GoPinas! on Baduk Club',
+  },
+  {
+    href: 'https://online-go.com/group/2947',
+    label: 'OGS',
+    ariaLabel: 'GoPinas! on OGS',
+  },
+  {
+    href: 'https://www.playgo.gg/club/gopinas',
+    label: 'PlayGo.gg',
+    ariaLabel: 'GoPinas! on PlayGo.gg',
+  },
+  {
+    href: 'https://shin.gokgs.com/chat',
+    label: 'Shin KGS',
+    note: 'Philippines Room',
+    ariaLabel: 'GoPinas! on Shin KGS, join the Philippines Room',
+  },
+];
 ---
 
 <footer class="site-footer mt-auto" aria-label="Site footer">
@@ -22,6 +98,53 @@ const year = new Date().getFullYear();
       <a href="/about/">About Us</a>
       <a href="/press-kit/" aria-current={isPressKit ? 'page' : undefined}>Press Kit</a>
     </nav>
+
+    <nav class="site-footer-social mb-3 mb-md-4" aria-labelledby="site-footer-social-heading">
+      <p id="site-footer-social-heading" class="site-footer-social-heading small mb-2">Follow GoPinas!</p>
+      <ul class="site-footer-social-list list-unstyled d-flex flex-wrap justify-content-center mb-0">
+        {
+          socialLinks.map((link) => (
+            <li>
+              <a
+                class="site-footer-social-link"
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={link.ariaLabel}
+              >
+                <span class="site-footer-social-icon" aria-hidden="true">
+                  <SocialIcon name={link.icon} />
+                </span>
+                <span>{link.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav class="site-footer-play mb-3 mb-md-4" aria-labelledby="site-footer-play-heading">
+      <p id="site-footer-play-heading" class="site-footer-social-heading small mb-2">Play online</p>
+      <ul class="site-footer-social-list list-unstyled d-flex flex-wrap justify-content-center mb-0">
+        {
+          playLinks.map((link) => (
+            <li>
+              <a
+                class="site-footer-social-link"
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={link.ariaLabel}
+              >
+                <span>{link.label}</span>
+                {link.note ? <span class="site-footer-play-note">{link.note}</span> : null}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
     <p class="site-footer-copy mb-0 small">© {year} All rights reserved.</p>
   </div>
 </footer>
