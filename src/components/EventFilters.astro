@@ -20,7 +20,7 @@ const { basePath, types = [], clubs = [], chapters = [], showClubFilter = false 
     types.length > 0 && (
       <p class="playmeet-filters mb-2">
         <a href={basePath} data-filter-link data-filter-key="type" data-filter-value="">
-          All types
+          All Types
         </a>
         {types.map((type) => (
           <>
@@ -42,7 +42,7 @@ const { basePath, types = [], clubs = [], chapters = [], showClubFilter = false 
     (showClubFilter || clubs.length > 0) && (
       <p class="playmeet-filters mb-2">
         <a href={basePath} data-filter-link data-filter-key="club" data-filter-value="">
-          All clubs
+          All Clubs
         </a>
         {clubs.map((club) => (
           <>
@@ -64,7 +64,7 @@ const { basePath, types = [], clubs = [], chapters = [], showClubFilter = false 
     chapters.length > 0 && (
       <p class="playmeet-filters mb-0">
         <a href={basePath} data-filter-link data-filter-key="chapter" data-filter-value="">
-          All chapters
+          All Chapters
         </a>
         {chapters.map((chapter) => (
           <>
