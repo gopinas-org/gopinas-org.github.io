@@ -35,6 +35,7 @@ npm run preview
 - **Articles:** `src/content/articles/*.md`
 - **Events:** `src/content/events/*.md`
 - **Playmeet and other archive events:** `src/content/events/<YYYY-MM-DD>-<scope>-<type>.md`
+- **Chapter events:** `/chapters/<chapter>/events/` lists that chapter’s published archive events, with `?type=` and `?club=` filters. `/events/` lists every published archive event, with `?type=` and `?chapter=` filters. Federation-wide archive events have no `chapter` and appear only on `/events/`.
 
 Archive events require `published: true` or `published: false`. There is no default. The build fails and names the file if `published` is missing or is not a boolean. Only `published: true` items render, including their photos. New entries default to unpublished: see [`src/content/events/_template.md.example`](src/content/events/_template.md.example). The GO-51 publish script must write `published: false`.
 

@@ -1,70 +1,107 @@
 ---
 import BaseLayout from '../../components/BaseLayout.astro';
 import CdnImage from '../../components/CdnImage.astro';
+import EventFilters from '../../components/EventFilters.astro';
+import EventList from '../../components/EventList.astro';
 import Hero from '../../components/Hero.astro';
+import { chapters } from '../../lib/chapters';
 import { formatDate } from '../../lib/formatDate';
-import { loadListingEvents } from '../../lib/playmeets';
+import {
+  EVENT_TYPE_PLURALS,
+  EVENT_TYPES,
+  loadListingEvents,
+  loadPublishedEvents,
+} from '../../lib/playmeets';
 
-const sorted = (await loadListingEvents()).sort((a, b) => b.data.event_date.valueOf() - a.data.event_date.valueOf());
+const events = await loadPublishedEvents();
+const listingEvents = (await loadListingEvents()).sort(
+  (a, b) => b.data.event_date.valueOf() - a.data.event_date.valueOf(),
+);
+const basePath = '/events/';
 ---
 
 <BaseLayout
   title="Events | GoPinas"
-  description="Events from Go Federation of the Philippines."
+  description="Events from Go Federation of the Philippines, including chapter playmeets, tournaments, and workshops."
   canonicalPath="/events/"
 >
   <Hero variant="compact" />
   <main class="container container-lg py-4 pb-5 flex-grow-1">
-    <h1 class="heading-rule fs-3 fw-bold mb-4">Events</h1>
+    <h1 class="heading-rule fs-3 fw-bold mb-3">Events</h1>
+    <p class="mb-3">
+      Chapter events and federation-wide events, newest first.
+      <a href="/events/playmeets/">Playmeets</a>
+      ·
+      <a href="/events/tournaments/">Tournaments</a>
+      ·
+      <a href="/events/workshops/">Workshops</a>
+    </p>
+    <EventFilters
+      basePath={basePath}
+      types={EVENT_TYPES.map((type) => ({ value: type, label: EVENT_TYPE_PLURALS[type] }))}
+      chapters={chapters.map((chapter) => ({ value: chapter.slug, label: chapter.name }))}
+    />
+    <p class="playmeet-filter-empty" data-event-filter-empty hidden>No events match these filters.</p>
     {
-      sorted.length === 0 ? (
-        <p>No events listed yet.</p>
+      events.length === 0 ? (
+        <p data-event-list-empty>No events listed yet.</p>
       ) : (
-        <ul class="list-unstyled mb-0">
-          {sorted.map((e) => (
-            <li class="mb-4">
-              {e.data.image ? (
-                <a
-                  class="home-entry-link d-flex gap-4 align-items-start text-reset text-decoration-none"
-                  href={`/events/${e.id}/`}
-                >
-                  <div class="home-entry-thumb-wrap rounded">
-                    <CdnImage
-                      class="home-entry-thumb"
-                      src={e.data.image}
-                      alt=""
-                      width={420}
-                      height={280}
-                    />
-                  </div>
-                  <span class="d-block min-w-0 flex-grow-1">
+        <EventList events={events} />
+      )
+    }
+    {
+      listingEvents.length > 0 && (
+        <section class="mt-5" data-listing-events aria-labelledby="event-announcements-heading">
+          <h2 id="event-announcements-heading" class="heading-rule fs-3 fw-bold mb-3">
+            Event Announcements
+          </h2>
+          <p class="mb-4">Upcoming, ongoing, and earlier event pages.</p>
+          <ul class="list-unstyled mb-0">
+            {listingEvents.map((e) => (
+              <li class="mb-4">
+                {e.data.image ? (
+                  <a
+                    class="home-entry-link d-flex gap-4 align-items-start text-reset text-decoration-none"
+                    href={`/events/${e.id}/`}
+                  >
+                    <div class="home-entry-thumb-wrap rounded">
+                      <CdnImage
+                        class="home-entry-thumb"
+                        src={e.data.image}
+                        alt=""
+                        width={420}
+                        height={280}
+                      />
+                    </div>
+                    <span class="d-block min-w-0 flex-grow-1">
+                      <span class="article-entry-meta">
+                        <span class="home-entry-link-title d-inline fw-semibold">{e.data.title}</span>
+                        <span class="article-date small">
+                          <span class="article-meta-sep" aria-hidden="true">— </span>
+                          {formatDate(e.data.event_date)}
+                          {e.data.location && ` · ${e.data.location}`}
+                        </span>
+                      </span>
+                    </span>
+                  </a>
+                ) : (
+                  <>
                     <span class="article-entry-meta">
-                      <span class="home-entry-link-title d-inline fw-semibold">{e.data.title}</span>
+                      <a class="home-entry-link-title fw-semibold" href={`/events/${e.id}/`}>
+                        {e.data.title}
+                      </a>
                       <span class="article-date small">
                         <span class="article-meta-sep" aria-hidden="true">— </span>
                         {formatDate(e.data.event_date)}
                         {e.data.location && ` · ${e.data.location}`}
                       </span>
                     </span>
-                  </span>
-                </a>
-              ) : (
-                <>
-                  <span class="article-entry-meta">
-                    <a class="home-entry-link-title fw-semibold" href={`/events/${e.id}/`}>
-                      {e.data.title}
-                    </a>
-                    <span class="article-date small">
-                      <span class="article-meta-sep" aria-hidden="true">— </span>
-                      {formatDate(e.data.event_date)}
-                      {e.data.location && ` · ${e.data.location}`}
-                    </span>
-                  </span>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )
     }
   </main>

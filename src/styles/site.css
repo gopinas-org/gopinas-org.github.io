@@ -493,6 +493,11 @@ main .article-date time {
 .playmeet-entry {
   scroll-margin-top: 5rem;
 }
+.playmeet-filters a[aria-current='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .playmeet-entry h3 {
   margin-top: 0;
 }

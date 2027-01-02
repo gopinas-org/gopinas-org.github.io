@@ -74,6 +74,10 @@ const playmeets = playmeetsForChapter(await loadPlaymeets(), chapter.slug);
         </ul>
       )
     }
+    <h2 class="fs-4 fw-bold mb-3">Events</h2>
+    <p>
+      <a href={`/chapters/${chapter.slug}/events/`}>{chapter.name} Events</a>
+    </p>
     <h2 class="fs-4 fw-bold mb-3">Playmeets</h2>
     <p>
       <a href={`/chapters/${chapter.slug}/playmeets/`}>

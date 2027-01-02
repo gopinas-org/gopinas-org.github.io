@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../../components/BaseLayout.astro';
+import EventFilters from '../../../components/EventFilters.astro';
+import EventList from '../../../components/EventList.astro';
+import Hero from '../../../components/Hero.astro';
+import { chapters, getChapter } from '../../../lib/chapters';
+import {
+  EVENT_TYPE_PLURALS,
+  EVENT_TYPES,
+  eventsForChapter,
+  loadPublishedEvents,
+} from '../../../lib/playmeets';
+
+export function getStaticPaths() {
+  return chapters.map((chapter) => ({ params: { chapter: chapter.slug } }));
+}
+
+const chapter = getChapter(Astro.params.chapter ?? '');
+if (!chapter) {
+  throw new Error(`Unknown chapter: ${Astro.params.chapter}`);
+}
+
+const events = eventsForChapter(await loadPublishedEvents(), chapter.slug);
+const basePath = `/chapters/${chapter.slug}/events/`;
+---
+
+<BaseLayout
+  title={`${chapter.name} Events | GoPinas`}
+  description={`${chapter.name} playmeets, tournaments, and workshops from Go Federation of the Philippines.`}
+  canonicalPath={basePath}
+>
+  <Hero variant="compact" />
+  <main class="container container-lg py-4 pb-5 flex-grow-1">
+    <p class="mb-2">
+      <a href={`/chapters/${chapter.slug}/`}>{chapter.name}</a>
+    </p>
+    <h1 class="heading-rule fs-3 fw-bold mb-3">{chapter.name} Events</h1>
+    <p class="mb-3">
+      Playmeets, tournaments, and workshops for {chapter.name}, including this chapter’s clubs.
+      Newest first.
+    </p>
+    <EventFilters
+      basePath={basePath}
+      types={EVENT_TYPES.map((type) => ({ value: type, label: EVENT_TYPE_PLURALS[type] }))}
+      clubs={chapter.clubs.map((club) => ({ value: club.slug, label: club.name }))}
+      showClubFilter
+    />
+    <p class="playmeet-filter-empty" data-event-filter-empty hidden>No events match these filters.</p>
+    {
+      events.length === 0 ? (
+        <p data-event-list-empty>No events listed yet.</p>
+      ) : (
+        <EventList events={events} />
+      )
+    }
+  </main>
+</BaseLayout>
