@@ -18,7 +18,7 @@ const posts = newsForChapter(await loadNews(), chapter.slug);
 ---
 
 <BaseLayout
-  title={`${chapter.name} news | GoPinas`}
+  title={`${chapter.name} News | GoPinas`}
   description={`${chapter.name} chapter news from Go Federation of the Philippines.`}
   canonicalPath={`/chapters/${chapter.slug}/news/`}
 >
@@ -27,11 +27,11 @@ const posts = newsForChapter(await loadNews(), chapter.slug);
     <p class="mb-2">
       <a href={`/chapters/${chapter.slug}/`}>{chapter.name}</a>
     </p>
-    <h1 class="heading-rule fs-3 fw-bold mb-3">{chapter.name} news</h1>
+    <h1 class="heading-rule fs-3 fw-bold mb-3">{chapter.name} News</h1>
     {
       chapter.clubs.length > 0 && (
         <p class="news-filters mb-4">
-          <a href={`/chapters/${chapter.slug}/news/`} data-club-filter="">All clubs</a>
+          <a href={`/chapters/${chapter.slug}/news/`} data-club-filter="">All Clubs</a>
           {chapter.clubs.map((club) => (
             <>
               <span aria-hidden="true"> · </span>
